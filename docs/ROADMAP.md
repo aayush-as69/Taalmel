@@ -36,3 +36,7 @@ For ABAB the exported **business-rule test** should fail with the plain checkout
 ## Release boundaries
 
 Each new lesson needs an independent fixture, event vocabulary, invariant, test coverage and stable versioned route. For searches too large to exhaust, show how many unique orders were examined and keep the rest unknown. Keep unfinished cases out of navigation until they are usable. Public SQL submission, community uploads and multiplayer remain outside the first release.
+
+## Development branch update
+
+The transfers idea now has measured PostgreSQL replays. The local branch also adds an inventory comparison, message-failure simulations, SQLite WAL, four challenge sets and optional classroom workflows. See [build status](BUILD-STATUS.md). Pilot banking with five anonymous learners before wider rollout. Keep the other ideas above outside navigation.

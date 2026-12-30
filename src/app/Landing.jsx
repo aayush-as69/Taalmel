@@ -131,6 +131,12 @@ function Welcome({ openLab }) {
           </div>
           <div className="no-setup">
             <CircleCheck /> No sign-up <span>·</span> No database setup
+            <a
+              style={{ color: 'var(--accent)' }}
+              href={location.protocol === 'file:' ? '?page=labs' : '/labs'}
+            >
+              Explore labs
+            </a>
           </div>
         </div>
         <HeroArt />

@@ -1,3 +1,36 @@
+# Taalmel 2.0 · local verification
+
+Scope FULL on feature/taalmel-2-full, based on 27791ad. See [acceptance gaps](BUILD-STATUS.md). This is a local engineering record. No hosted CI result, classroom deployment, student pilot or human translation review is claimed.
+
+## Local checks
+
+Used Linux, Node 24.22.3, Python 3.12.14 in a virtual environment, Playwright Chromium 161 and disposable databases. npm ci installed the original lockfile. The baseline had 45 Node tests, five Vitest tests and 17 Python tests. The initial browser run lacked its binary. The system browser blocked file access and a concurrent rebuild disrupted the original preview. After installing Playwright Chromium and isolating the preview, all 26 original browser checks passed.
+
+- `npm test` passed 50 Node tests and five Vitest tests. The five added Node tests include simulation replay, conflict handling and mastery boundaries.
+- `python -m unittest discover -s tests/python -v` passed 17. The independent reference checker and ABBA replay also passed.
+- `npm run build` checked the recording digests and produced dist and portable/Taalmel.html. Development and preview server HTTP smoke checks passed. A plain Python HTTP server returned the same entry document for all 13 directory entries.
+- `npm run test:offline` used file URLs with networking disabled. It exercised local resume, an English-to-Hindi switch, a 10/10 Hindi challenge, projection and the ticket regression. The question catalogue check covers four prompt sets. Other text remains partly English.
+- `npm run test:classroom` passed one multi-step integration test. It uses two educators, separate classes, two learners and a nonmember. It covers ordered decisions, a fresh app instance, concurrent duplicate receipts, caps, forged scores, conflicting keys, manual release, feedback, scoped export, expired and revoked invitations, deletion and logout. The connected Chromium script uses a second browser context for the student.
+- The service and PostgreSQL were restarted locally. Existing synthetic submissions remained present. No real student information was collected.
+
+## Independent measurements
+
+`npm run verify:db` used PostgreSQL 16.14 and psycopg 3.3.11. All 54 live executions matched the 72 normalized frames. Both cleanup probes passed. The original PostgreSQL 16.2 JSON was not regenerated. The ticket validator checked 18 runs and 90 states. Four plain schedules oversold. Neither repair oversold.
+
+The following recordings were generated locally and checked again. Each count describes a case, not an automated test.
+
+| Command                  | Evidence                                                                                 | Runs |
+| ------------------------ | ---------------------------------------------------------------------------------------- | ---: |
+| npm run verify:bank      | PostgreSQL 16.14, both lock orders, observed waits, deadlock, rollback, retry and ledger |    9 |
+| npm run verify:inventory | PostgreSQL 16.14 and MySQL InnoDB 8.4.13, including one extra locking read               |   27 |
+| npm run verify:sqlite    | SQLite 3.53.1 WAL, snapshot, busy snapshot and single writer                             |    3 |
+
+## Inspectable evidence
+
+The [screenshot directory](screenshots/) includes full-wait, full-cycle, full-ledger, full-inventory, full-reply, full-wal, full-challenge, full-ticket, full-projection and full-classroom. These are actual Chromium captures. The invitation is masked. New player checks include 320, 390, 768 and 1440 CSS pixels across both themes, with reduced motion. The narrow layout was adjusted to keep the turn counter together. Ticket reflow uses 200% equivalent emulation. These checks are not a complete device, locale and screen reader matrix.
+
+---
+
 # Taalmel v1 verification
 
 30 December 2026 · Local Linux release checks

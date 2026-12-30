@@ -1,0 +1,370 @@
+from collections import Counter
+import os, json, secrets, csv, io, getpass
+from pathlib import Path
+import psycopg
+from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
+from flask import Flask, request, abort, send_from_directory
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
+from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.exceptions import HTTPException
+
+root = Path(__file__).resolve().parents[1]
+questions = json.loads((root / "src/questions.json").read_text())
+
+
+def grade(q, a):
+    key = q[-1]
+    score = sum((1 if i else 2) for i, x in enumerate(key) if a[i] == x)
+    return score, score >= 8 and a[-2:] == key[-2:]
+
+
+def connect():
+    dsn = os.environ["CLASS_DSN"]
+    if not psycopg.conninfo.conninfo_to_dict(dsn)["dbname"].startswith("classroom_"):
+        raise ValueError("Separate classroom database required")
+    return psycopg.connect(dsn, row_factory=dict_row)
+
+
+def create_app():
+    app = Flask(__name__, static_folder=None)
+    app.config["MAX_CONTENT_LENGTH"] = 8192
+    limiter = Limiter(get_remote_address, app=app, storage_uri="memory://")
+
+    @app.cli.command()
+    def migrate():
+        with connect() as db:
+            db.execute((root / "classroom/001.sql").read_text())
+
+    @app.cli.command()
+    def educator():
+        name = input("Educator username: ")
+        password = getpass.getpass()
+        if len(password) < 12:
+            raise ValueError("Use 12+ characters")
+        with connect() as db:
+            db.execute(
+                "insert into users values(%s,%s,true)",
+                (name, generate_password_hash(password)),
+            )
+
+    @app.after_request
+    def private(response):
+        if request.path.startswith("/api/"):
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
+    @app.errorhandler(HTTPException)
+    def error(e):
+        return {"error": e.name}, e.code
+
+    @app.errorhandler(psycopg.Error)
+    def failed(e):
+        return (
+            ({"error": "Conflict"}, 409)
+            if isinstance(e, psycopg.IntegrityError)
+            else ({"error": "Database unavailable"}, 503)
+        )
+
+    @app.get("/")
+    @app.get("/<path:path>")
+    def site(path=""):
+        if path.startswith("api/"):
+            abort(404)
+        return send_from_directory(root / "dist", path if "." in path else "index.html")
+
+    @app.post("/api/v1/<op>")
+    @limiter.limit(
+        "20 per minute",
+        exempt_when=lambda: request.path.split("/")[-1]
+        not in ("login", "register", "join"),
+    )
+    def api(op):
+        if request.headers.get("X-Taalmel") != "1" or not request.is_json:
+            abort(403)
+        d = request.json
+        if not isinstance(d, dict):
+            abort(400)
+
+        def field(k):
+            v = d.get(k)
+            if type(v) != str or not 1 <= len(v) <= 250:
+                abort(400)
+            return v
+
+        token = request.cookies.get("sid", "")
+        with connect() as db:
+
+            def one(sql, *args):
+                return db.execute(sql, args).fetchone()
+
+            if op in ("login", "register"):
+                u, p = field("name"), field("password")
+                if op == "register":
+                    if len(p) < 12:
+                        abort(400)
+                    db.execute(
+                        "insert into users(name,password) values(%s,%s)",
+                        (u, generate_password_hash(p)),
+                    )
+                row = one("select * from users where name=%s", u)
+                if not row or not check_password_hash(row["password"], p):
+                    abort(401)
+                db.execute("delete from sessions where token=%s", (token,))
+                sid = secrets.token_urlsafe()
+                db.execute("insert into sessions(token,who) values(%s,%s)", (sid, u))
+                response = app.json.response(ok=True)
+                response.set_cookie(
+                    "sid",
+                    sid,
+                    httponly=True,
+                    samesite="Strict",
+                    secure=os.getenv("LOCAL_HTTP") != "1",
+                )
+                return response
+            user = one(
+                "select name,teacher from sessions join users on who=name where token=%s and expires>now()",
+                token,
+            )
+            if not user:
+                abort(401)
+            u = user["name"]
+            if op == "logout":
+                db.execute("delete from sessions where token=%s", (token,))
+                return {}
+            if op == "create" and user["teacher"]:
+                db.execute(
+                    "insert into classes(owner,title) values(%s,%s)",
+                    (u, field("title")),
+                )
+                return {}
+            if op == "join" and not user["teacher"]:
+                room = one(
+                    "select id from classes where invite=%s and expires>now() and not archived for update",
+                    field("invite"),
+                )
+                if not room:
+                    abort(403)
+                db.execute("insert into members values(%s,%s)", (room["id"], u))
+                return {}
+            if op == "home":
+                rooms = db.execute(
+                    "select id,title,owner=%s as admin from classes where not archived and (owner=%s or id in(select cid from members where who=%s))",
+                    (u, u, u),
+                ).fetchall()
+                for room in rooms:
+                    cid = room["id"]
+                    admin = room["admin"]
+                    if admin:
+                        room.update(
+                            one("select invite,expires from classes where id=%s", cid)
+                        )
+                        room["members"] = db.execute(
+                            "select who from members where cid=%s", (cid,)
+                        ).fetchall()
+                    tasks = db.execute(
+                        "select id,lesson,due,maximum,released,hindi from tasks where cid=%s and (%s or id in(select task from recipients where who=%s)) order by id",
+                        (cid, admin, u),
+                    ).fetchall()
+                    for task in tasks:
+                        tid = task["id"]
+                        task["work"] = db.execute(
+                            "select r.who,a.id,score,mastery,feedback,submitted from recipients r left join attempts a using(task,who) where r.task=%s and (%s or r.who=%s) order by a.id",
+                            (tid, admin, u),
+                        ).fetchall()
+                        if admin:
+                            key = one("select content from tasks where id=%s", tid)[
+                                "content"
+                            ][-1]
+                            first = db.execute(
+                                "select distinct on(who) answers from attempts where task=%s order by who,id",
+                                (tid,),
+                            ).fetchall()
+                            errors = Counter(
+                                i
+                                for row in first
+                                for i, x in enumerate(row["answers"])
+                                if x != key[i]
+                            )
+                            task["review"] = dict(
+                                total=len(first),
+                                prediction=sum(
+                                    row["answers"][0] == key[0] for row in first
+                                ),
+                                transfer=sum(
+                                    row["answers"][-2:] == key[-2:] for row in first
+                                ),
+                                mastery=len(
+                                    {w["who"] for w in task["work"] if w["mastery"]}
+                                ),
+                                mistake=errors.most_common(1),
+                            )
+                        if not admin:
+                            if not task["released"]:
+                                for w in task["work"]:
+                                    for prop in ("mastery", "feedback", "score"):
+                                        w.pop(prop, None)
+                            task["draft"] = one(
+                                "select active, coalesce((select string_agg(choice,'' order by position) from decisions d where d.task=r.task and d.who=r.who and d.nonce=r.active),'') as answers from recipients r where task=%s and who=%s",
+                                tid,
+                                u,
+                            )
+                            task["questions"] = one(
+                                "select content from tasks where id=%s", tid
+                            )["content"][:-1]
+                    room["tasks"] = tasks
+                return dict(user=user, rooms=rooms)
+            if op in ("submit", "answer"):
+                if set(d) != {"task", "answers", "nonce"} or type(d["task"]) != int:
+                    abort(400)
+                tid, a, key = d["task"], field("answers"), field("nonce")
+                if (len(a) != 9 if op == "submit" else not 1 <= len(a) <= 9) or set(
+                    a
+                ) - set("01-"):
+                    abort(400)
+                task = one(
+                    "select content,maximum,due>now() as open from tasks t join classes c on c.id=t.cid join recipients r on r.task=t.id join members m on m.cid=c.id and m.who=r.who where t.id=%s and r.who=%s and not archived for update",
+                    tid,
+                    u,
+                )
+                if not task:
+                    abort(403)
+                old = one(
+                    "select id,answers,task from attempts where who=%s and nonce=%s",
+                    u,
+                    key,
+                )
+                if old:
+                    if op != "submit" or (old["answers"], old["task"]) != (a, tid):
+                        abort(409)
+                    return {"receipt": old["id"]}
+                if (
+                    not task["open"]
+                    or one(
+                        "select count(*) as n from attempts where task=%s and who=%s",
+                        tid,
+                        u,
+                    )["n"]
+                    >= task["maximum"]
+                ):
+                    abort(409)
+                active = one(
+                    "select active from recipients where task=%s and who=%s", tid, u
+                )["active"]
+                if active and active != key:
+                    abort(409)
+                previous = "".join(
+                    r["choice"]
+                    for r in db.execute(
+                        "select choice from decisions where task=%s and who=%s and nonce=%s order by position",
+                        (tid, u, key),
+                    )
+                )
+                if op == "answer":
+                    if previous == a:
+                        return {"saved": len(a)}
+                    if previous != a[:-1]:
+                        abort(409)
+                    db.execute(
+                        "update recipients set active=%s where task=%s and who=%s",
+                        (key, tid, u),
+                    )
+                    db.execute(
+                        "insert into decisions(task,who,nonce,position,choice) values(%s,%s,%s,%s,%s)",
+                        (tid, u, key, len(previous), a[-1]),
+                    )
+                    return {"saved": len(a)}
+                if previous != a:
+                    abort(409)
+                db.execute(
+                    "update recipients set active=null where task=%s and who=%s",
+                    (tid, u),
+                )
+                score, passed = grade(task["content"], a)
+                return one(
+                    "insert into attempts(task,who,nonce,answers,score,mastery) values(%s,%s,%s,%s,%s,%s) returning id as receipt",
+                    tid,
+                    u,
+                    key,
+                    a,
+                    score,
+                    passed,
+                )
+            cid = d.get("cid")
+            if type(cid) != int or not one(
+                "select id from classes where owner=%s and id=%s and not archived for update",
+                u,
+                cid,
+            ):
+                abort(403)
+            if op == "delete":
+                if d.get("confirm") != "DELETE":
+                    abort(400)
+                db.execute("delete from classes where id=%s", (cid,))
+            elif op == "release":
+                if type(d.get("task")) != int or not one(
+                    "update tasks set released=true where id=%s and cid=%s returning id",
+                    d["task"],
+                    cid,
+                ):
+                    abort(403)
+            elif op == "invite":
+                db.execute(
+                    "update classes set invite=%s,expires=now()+interval '1 day' where id=%s",
+                    (secrets.token_urlsafe(), cid),
+                )
+            elif op == "revoke":
+                db.execute("update classes set invite=null where id=%s", (cid,))
+            elif op == "archive":
+                db.execute("update classes set archived=true where id=%s", (cid,))
+            elif op == "remove":
+                db.execute(
+                    "delete from members where cid=%s and who=%s", (cid, field("who"))
+                )
+            elif op == "assign":
+                lesson = field("lesson")
+                maximum = d.get("maximum")
+                if (
+                    lesson not in questions
+                    or type(maximum) != int
+                    or not 1 <= maximum <= 10
+                ):
+                    abort(400)
+                tid = one(
+                    "insert into tasks(cid,lesson,content,due,maximum,released,hindi) values(%s,%s,%s,%s,%s,%s,%s) returning id",
+                    cid,
+                    lesson,
+                    Jsonb(questions[lesson]),
+                    field("due"),
+                    maximum,
+                    d.get("release", "immediate") == "immediate",
+                    Jsonb(json.loads((root / "src/hi.json").read_text())[lesson]),
+                )["id"]
+                db.execute(
+                    "insert into recipients select %s,who from members where cid=%s",
+                    (tid, cid),
+                )
+            elif op == "feedback":
+                if type(d.get("attempt")) != int or not one(
+                    "update attempts set feedback=%s where id=%s and task in(select id from tasks where cid=%s) returning id",
+                    field("feedback"),
+                    d["attempt"],
+                    cid,
+                ):
+                    abort(403)
+            elif op == "export":
+                out = io.StringIO()
+                writer = csv.writer(out)
+                writer.writerow(["Task", "Learner", "Score"])
+                for row in db.execute(
+                    "select task,who,score from attempts join tasks on task=tasks.id where cid=%s",
+                    (cid,),
+                ):
+                    writer.writerow([row["task"], "'" + row["who"], row["score"]])
+                return {"csv": out.getvalue()}
+            else:
+                abort(403)
+            return {}
+
+    return app

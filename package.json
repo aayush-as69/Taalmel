@@ -11,13 +11,20 @@
     "dev": "vite",
     "preview": "vite preview",
     "build": "npm run check:traces && vite build && node scripts/portable.mjs",
-    "check:traces": "node scripts/check-traces.mjs",
+    "check:traces": "node scripts/check-traces.mjs && node scripts/evidence.mjs",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
     "test": "node --test \"tests/unit/*.test.js\" && vitest run",
     "test:e2e": "playwright test",
-    "verify:db": "python lab/verify_db.py"
+    "verify:db": "python lab/verify_db.py",
+    "verify:bank": "python lab/measure.py transfers",
+    "verify:inventory": "python lab/measure.py inventory",
+    "verify:sqlite": "python lab/measure.py sqlite-wal",
+    "test:simulation": "node --test tests/unit/platform.test.js",
+    "test:classroom": "python -m unittest classroom.test_service",
+    "test:offline": "node scripts/screens.mjs",
+    "check:locales": "node scripts/locales.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.5",

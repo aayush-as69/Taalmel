@@ -27,6 +27,9 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - run: npm run check:locales
+      - run: npm run test:simulation
+      - run: npm run test:offline
       - name: Save browser failure traces
         if: failure()
         uses: actions/upload-artifact@v4
@@ -70,3 +73,57 @@ jobs:
           if-no-files-found: ignore
           path: fresh-run.json
           retention-days: 7
+
+  experiments:
+    runs-on: ubuntu-latest
+    container: python:3.12-bookworm
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: interleave_ci
+          POSTGRES_HOST_AUTH_METHOD: trust
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 12
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ephemeral-ci-only
+          MYSQL_ROOT_HOST: '%'
+        options: --health-cmd "mysqladmin ping -h localhost" --health-interval 5s --health-retries 20
+    env:
+      INTERLEAVE_TEST_DSN: host=postgres dbname=interleave_ci user=postgres
+      MYSQL_TEST_PASSWORD: ephemeral-ci-only
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: pip install -r classroom/requirements.txt
+      - run: npm run verify:bank
+      - run: npm run verify:inventory
+      - run: npm run verify:sqlite
+
+  classroom:
+    runs-on: ubuntu-latest
+    container: python:3.12-bookworm
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: classroom_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 12
+    env:
+      CLASS_DSN: host=postgres user=postgres dbname=classroom_test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: pip install -r classroom/requirements.txt
+      - run: npm run test:classroom

@@ -55,6 +55,7 @@ function Lesson({ db, start }) {
         <Inspector {...controls} run={run} />
         {state.attempted && <Explore {...controls} db={db} />}
         <footer>
+          <a href={location.protocol === 'file:' ? '?page=labs' : '/labs'}>Explore labs</a>
           <span>
             <Database />
             Recorded on PostgreSQL {db.postgres} · {db.isolation}
