@@ -50,5 +50,18 @@
     "New case · another writer holds a write lock. Can both write at once?",
     "Can a bounded retry succeed after release?",
     "011011001"
+  ],
+  "last-ticket": [
+    "One seat. A and B both read 1. A finishes first with an unchecked update.",
+    "Can both receive receipts?",
+    "Was B’s old read still current?",
+    "Did A finish before B wrote?",
+    "Can two receipts violate the rule even if stock shows zero?",
+    "Guard the write with remaining > 0?",
+    "Issue a receipt when no row changed?",
+    "Would a row lock before reading prevent the race?",
+    "New case · ABBA with a guard. Does A win?",
+    "Does B win because B attempts the write first?",
+    "101110101"
   ]
 }

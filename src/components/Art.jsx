@@ -1,3 +1,4 @@
+import { msg } from '../locale.js'
 export function Mark() {
   return (
     <svg
@@ -80,7 +81,7 @@ export function TicketArt({ closeup = false }) {
         </g>
         <g fill="white" fontFamily="var(--mono)">
           <text x="25" y="25" fontSize="8" letterSpacing="2.4">
-            TAALMEL
+            {msg('TAALMEL')}
           </text>
           <text
             x="23"
@@ -90,7 +91,7 @@ export function TicketArt({ closeup = false }) {
             fontSize="20"
             letterSpacing="-.7"
           >
-            ADMIT ONE
+            {msg('ADMIT ONE')}
           </text>
           <text x="25" y="72" fontSize="8.8" letterSpacing="1.6">
             {closeup ? 'SEAT 01' : 'NO. 0001'}

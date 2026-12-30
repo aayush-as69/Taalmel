@@ -31,6 +31,8 @@ test('Recordings, fault branch, offline-compatible exports and neutral challenge
   await page.getByText('हिन्दी').click()
   await expect(page.locator('main')).toContainText('1/9')
   await page.goto('/lab/transfers/v1?step=3&step=4')
+  await expect(page.locator('main')).toContainText('अमान्य रीप्ले')
+  await page.getByText('English').click()
   await expect(page.locator('main')).toContainText('Invalid replay')
   expect(errors).toEqual([])
 })

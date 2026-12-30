@@ -31,7 +31,7 @@ try {
               : '?page=lab/' + path + '/v1&run=0&step=' + step),
     )
     await page.locator('h2').first().waitFor()
-    if (name === 'projection') await page.getByText('Reveal next question').click()
+    if (name === 'projection') await page.getByText('अगला प्रश्न दिखाएँ').click()
     if (name === 'inventory') await page.locator('select').last().selectOption({ index: 4 })
     if (name === 'wal') await page.getByText('हिन्दी').click()
     await page.evaluate(() => document.fonts.ready)
@@ -49,7 +49,7 @@ try {
     if (name === 'challenge') {
       for (const a of '110110101')
         await page.getByRole('button', { name: a === '1' ? 'हाँ' : 'नहीं', exact: true }).click()
-      await page.getByText(/10\/10 · Mastered/).waitFor()
+      await page.getByText(/10\/10 · दक्ष/).waitFor()
     }
     console.log(name)
   }

@@ -11,6 +11,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.exceptions import HTTPException
 
 root = Path(__file__).resolve().parents[1]
+cases = json.loads((root / "src/cases.json").read_text())
 questions = json.loads((root / "src/questions.json").read_text())
 
 
@@ -164,13 +165,13 @@ def create_app():
                             "select who from members where cid=%s", (cid,)
                         ).fetchall()
                     tasks = db.execute(
-                        "select id,lesson,due,maximum,released,hindi from tasks where cid=%s and (%s or id in(select task from recipients where who=%s)) order by id",
+                        "select id,lesson,due,maximum,released,hindi,variant,language,hints from tasks where cid=%s and (%s or id in(select task from recipients where who=%s)) order by id",
                         (cid, admin, u),
                     ).fetchall()
                     for task in tasks:
                         tid = task["id"]
                         task["work"] = db.execute(
-                            "select r.who,a.id,score,mastery,feedback,submitted from recipients r left join attempts a using(task,who) where r.task=%s and (%s or r.who=%s) order by a.id",
+                            "select r.who,a.id,score,mastery,feedback,submitted,a.assisted from recipients r left join attempts a using(task,who) where r.task=%s and (%s or r.who=%s) order by a.id",
                             (tid, admin, u),
                         ).fetchall()
                         if admin:
@@ -178,7 +179,7 @@ def create_app():
                                 "content"
                             ][-1]
                             first = db.execute(
-                                "select distinct on(who) answers from attempts where task=%s order by who,id",
+                                "select distinct on(who) answers,assisted from attempts where task=%s order by who,id",
                                 (tid,),
                             ).fetchall()
                             errors = Counter(
@@ -189,8 +190,14 @@ def create_app():
                             )
                             task["review"] = dict(
                                 total=len(first),
+                                independent=sum(not row["assisted"] for row in first),
+                                hinted=len(
+                                    {w["who"] for w in task["work"] if w["assisted"]}
+                                ),
                                 prediction=sum(
-                                    row["answers"][0] == key[0] for row in first
+                                    row["answers"][0] == key[0]
+                                    for row in first
+                                    if not row["assisted"]
                                 ),
                                 transfer=sum(
                                     row["answers"][-2:] == key[-2:] for row in first
@@ -206,7 +213,7 @@ def create_app():
                                     for prop in ("mastery", "feedback", "score"):
                                         w.pop(prop, None)
                             task["draft"] = one(
-                                "select active, coalesce((select string_agg(choice,'' order by position) from decisions d where d.task=r.task and d.who=r.who and d.nonce=r.active),'') as answers from recipients r where task=%s and who=%s",
+                                "select active,assisted, coalesce((select string_agg(choice,'' order by position) from decisions d where d.task=r.task and d.who=r.who and d.nonce=r.active),'') as answers from recipients r where task=%s and who=%s",
                                 tid,
                                 u,
                             )
@@ -215,6 +222,14 @@ def create_app():
                             )["content"][:-1]
                     room["tasks"] = tasks
                 return dict(user=user, rooms=rooms)
+            if op == "hint":
+                if type(d.get("task")) != int or not one(
+                    "update recipients r set assisted=true from tasks t join classes c on c.id=t.cid join members m on m.cid=c.id where r.who=%s and r.who=m.who and r.task=t.id and t.id=%s and t.hints and t.due>now() and not c.archived returning r.task",
+                    u,
+                    d["task"],
+                ):
+                    abort(403)
+                return {"assisted": True}
             if op in ("submit", "answer"):
                 if set(d) != {"task", "answers", "nonce"} or type(d["task"]) != int:
                     abort(400)
@@ -224,7 +239,7 @@ def create_app():
                 ) - set("01-"):
                     abort(400)
                 task = one(
-                    "select content,maximum,due>now() as open from tasks t join classes c on c.id=t.cid join recipients r on r.task=t.id join members m on m.cid=c.id and m.who=r.who where t.id=%s and r.who=%s and not archived for update",
+                    "select content,maximum,r.assisted,due>now() as open from tasks t join classes c on c.id=t.cid join recipients r on r.task=t.id join members m on m.cid=c.id and m.who=r.who where t.id=%s and r.who=%s and not archived for update",
                     tid,
                     u,
                 )
@@ -278,18 +293,19 @@ def create_app():
                 if previous != a:
                     abort(409)
                 db.execute(
-                    "update recipients set active=null where task=%s and who=%s",
+                    "update recipients set active=null,assisted=false where task=%s and who=%s",
                     (tid, u),
                 )
                 score, passed = grade(task["content"], a)
                 return one(
-                    "insert into attempts(task,who,nonce,answers,score,mastery) values(%s,%s,%s,%s,%s,%s) returning id as receipt",
+                    "insert into attempts(task,who,nonce,answers,score,mastery,assisted) values(%s,%s,%s,%s,%s,%s,%s) returning id as receipt",
                     tid,
                     u,
                     key,
                     a,
                     score,
                     passed,
+                    task["assisted"],
                 )
             cid = d.get("cid")
             if type(cid) != int or not one(
@@ -324,6 +340,16 @@ def create_app():
                 )
             elif op == "assign":
                 lesson = field("lesson")
+                variant = d.get("variant", "k4")
+                language = d.get("language", "en")
+                hints = d.get("hints", False)
+                if (
+                    variant not in ("k4", "m7")
+                    or language not in ("en", "hi")
+                    or type(hints) != bool
+                    or d.get("release", "immediate") not in ("manual", "immediate")
+                ):
+                    abort(400)
                 maximum = d.get("maximum")
                 if (
                     lesson not in questions
@@ -332,14 +358,21 @@ def create_app():
                 ):
                     abort(400)
                 tid = one(
-                    "insert into tasks(cid,lesson,content,due,maximum,released,hindi) values(%s,%s,%s,%s,%s,%s,%s) returning id",
+                    "insert into tasks(cid,lesson,content,due,maximum,released,hindi,variant,language,hints) values(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) returning id",
                     cid,
                     lesson,
-                    Jsonb(questions[lesson]),
+                    Jsonb(questions[lesson] if variant == "k4" else cases[lesson][0]),
                     field("due"),
                     maximum,
                     d.get("release", "immediate") == "immediate",
-                    Jsonb(json.loads((root / "src/hi.json").read_text())[lesson]),
+                    Jsonb(
+                        json.loads((root / "src/hi.json").read_text())[lesson]
+                        if variant == "k4"
+                        else cases[lesson][1]
+                    ),
+                    variant,
+                    language,
+                    hints,
                 )["id"]
                 db.execute(
                     "insert into recipients select %s,who from members where cid=%s",

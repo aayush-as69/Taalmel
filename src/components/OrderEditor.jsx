@@ -1,3 +1,4 @@
+import { msg } from '../locale.js'
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowLeftRight, ChevronDown, PencilLine, Undo2 } from 'lucide-react'
 import { ORDERS, swapOrder } from '../engine/index.js'
@@ -8,8 +9,12 @@ import { Dialog } from './Shared.jsx'
 function Composer({ apply, close }) {
   const [draft, setDraft] = useState('')
   return (
-    <Dialog title="Build an order" onDismiss={close}>
-      <p>Choose each buyer twice. Their first turn checks stock and their second finishes checkout.</p>
+    <Dialog title={msg('Build an order')} onDismiss={close}>
+      <p>
+        {msg(
+          'Choose each buyer twice. Their first turn checks stock and their second finishes checkout.',
+        )}
+      </p>
       <div className="draft" aria-live="polite">
         {[0, 1, 2, 3].map((i) => (
           <div key={i}>
@@ -19,7 +24,9 @@ function Composer({ apply, close }) {
                 {actionAt(draft, i)}
               </>
             ) : (
-              <span>Turn {i + 1}</span>
+              <span>
+                {msg('Turn')} {i + 1}
+              </span>
             )}
           </div>
         ))}
@@ -33,7 +40,7 @@ function Composer({ apply, close }) {
             onClick={() => setDraft(draft + id)}
           >
             <Buyer id={id} />
-            Buyer {id}
+            {msg('Buyer')} {id}
           </button>
         ))}
       </div>
@@ -44,19 +51,19 @@ function Composer({ apply, close }) {
           onClick={() => setDraft(draft.slice(0, -1))}
         >
           <Undo2 />
-          Undo
+          {msg('Undo')}
         </button>
         <button className="btn subtle" disabled={!draft.length} onClick={() => setDraft('')}>
-          Clear
+          {msg('Clear')}
         </button>
       </div>
       <hr />
       <div className="between">
         <button className="btn subtle" onClick={close}>
-          Cancel
+          {msg('Cancel')}
         </button>
         <button className="btn primary" disabled={draft.length !== 4} onClick={() => apply(draft)}>
-          Use order
+          {msg('Use order')}
         </button>
       </div>
     </Dialog>
@@ -106,10 +113,14 @@ export function OrderEditor({ state, act }) {
   return (
     <section className="editor" aria-labelledby="order-title">
       <div className="between order-title-row">
-        <h2 id="order-title">Request order</h2>
+        <h2 id="order-title">{msg('Request order')}</h2>
         <div className="flex order-tools">
           <label className="select">
-            <select aria-label="Select order" value={order} onChange={(e) => change(e.target.value)}>
+            <select
+              aria-label={msg('Select order')}
+              value={order}
+              onChange={(e) => change(e.target.value)}
+            >
               {ORDERS.map((o) => (
                 <option key={o}>{o}</option>
               ))}
@@ -119,7 +130,7 @@ export function OrderEditor({ state, act }) {
           <button
             ref={trigger}
             className="btn subtle"
-            aria-label="Build an order"
+            aria-label={msg('Build an order')}
             onClick={() => {
               act('pause')
               setShow(true)
@@ -127,12 +138,13 @@ export function OrderEditor({ state, act }) {
           >
             <PencilLine />
             <span>
-              Build<span className="long"> an order</span>
+              {msg('Build')}
+              <span className="long"> {msg('an order')}</span>
             </span>
           </button>
         </div>
       </div>
-      <p>Each buyer checks stock on their first turn and finishes checkout on their second.</p>
+      <p>{msg('Each buyer checks stock on their first turn and finishes checkout on their second.')}</p>
       <div className="sequence" ref={sequence}>
         {[...order].map((id, i) => {
           const action = actionAt(order, i)

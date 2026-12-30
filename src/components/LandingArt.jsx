@@ -1,3 +1,4 @@
+import { msg } from '../locale.js'
 import { CircleCheck } from 'lucide-react'
 import { Buyer, TicketArt } from './Art.jsx'
 
@@ -8,10 +9,10 @@ function Receipt({ id }) {
     <span className="receipt-slip">
       <span className="receipt-paper">
         <strong>
-          Buyer <Buyer id={id} />
+          {msg('Buyer')} <Buyer id={id} />
         </strong>
         <span>
-          <CircleCheck /> Confirmed
+          <CircleCheck /> {msg('Confirmed')}
         </span>
         <i />
       </span>
@@ -49,7 +50,7 @@ export function HeroArt() {
     <div
       className="hero-art dot-field"
       role="img"
-      aria-label="One ticket for seat 01 with two confirmed receipts, one for each buyer."
+      aria-label={msg('One ticket for seat 01 with two confirmed receipts, one for each buyer.')}
     >
       <Flourish />
       <div className="ticket-print" />

@@ -1,3 +1,4 @@
+import { msg } from './locale.js'
 function Actor({ name }) {
   return <b className={'actor actor' + name}>{name}</b>
 }
@@ -14,34 +15,37 @@ export function Evidence({ id, frames, n, seek }) {
             <button
               key={e}
               className="edge"
-              onClick={() => seek(prefix.findIndex((row) => row.edges.includes(e)))}
+              onClick={() => seek(prefix.findIndex((row) => row?.edges.includes(e)))}
             >
               <Actor name={a} /> → <Actor name={b} />{' '}
               <span>
-                {a} waits for {b} on {account}
+                {a} {msg('waits for')} {b} {msg('on')} {account}
               </span>
             </button>
           )
         })}
         {f.edges.length === 2 && (
-          <p>Both requests are blocked. Neither transfer can release its locks by finishing.</p>
+          <p>{msg('Both requests are blocked. Neither transfer can release its locks by finishing.')}</p>
         )}
         <div className="accounts">
           {balances.split(' · ').map((row) => {
             const [key, value] = row.trim().split(/\s+/)
             return (
               <div key={key}>
-                <small>Account {key}</small>
+                <small>
+                  {msg('Account')} {key}
+                </small>
                 <strong>{value}</strong>
               </div>
             )
           })}
         </div>
-        <p>{posted.trim() || 'No committed postings'}</p>
+        <p>{posted.trim() || msg('No committed postings')}</p>
         {f.sql.startsWith('40P01') && (
           <p>
-            The aborted attempt has no ledger entry. Retry the entire transfer after the survivor
-            commits.
+            {msg(
+              'The aborted attempt has no ledger entry. Retry the entire transfer after the survivor commits.',
+            )}
           </p>
         )}
       </>
@@ -52,9 +56,11 @@ export function Evidence({ id, frames, n, seek }) {
       <p className="balances">{f.state}</p>
       {id === 'delivery' ? (
         <p>
-          {prefix.some((row) => row.title.includes('Reply lost'))
-            ? 'Client status unknown until a receipt returns. The store keeps every committed change.'
-            : 'One tick per event. Only the selected fault interrupts delivery.'}
+          {prefix.some((row) => row?.title.includes('Reply lost'))
+            ? msg(
+                'Client status unknown until a receipt returns. The store keeps every committed change.',
+              )
+            : msg('One tick per event. Only the selected fault interrupts delivery.')}
         </p>
       ) : (
         <div className="accounts">
@@ -63,9 +69,9 @@ export function Evidence({ id, frames, n, seek }) {
               <Actor name={name} />
               <span>
                 {prefix
-                  .filter((x) => x.title.startsWith(name + ' reads'))
+                  .filter((x) => x?.title.startsWith(name + ' reads'))
                   .map((x) => x.title.slice(8))
-                  .join(' → ') || 'No reads yet'}
+                  .join(' → ') || msg('No reads yet')}
               </span>
             </div>
           ))}
@@ -88,18 +94,18 @@ export function Decisions({ id, keys, r, n, frames, branch }) {
             {
               Unsafe:
                 story === 'Reply'
-                  ? 'Retry with new ID'
+                  ? msg('Retry with new ID')
                   : story === 'Worker'
                     ? 'Redeliver without deduplication'
                     : 'Allow local writes',
               Repair:
                 story === 'Reply'
-                  ? 'Retry R17'
+                  ? msg('Retry R17')
                   : story === 'Worker'
                     ? 'Deduplicate on restart'
-                    : 'Require authority',
-              Control: 'Remove fault',
-              Conflict: 'Change R17 payload',
+                    : msg('Require authority'),
+              Control: msg('Remove fault'),
+              Conflict: msg('Change R17 payload'),
               'Before commit': 'Crash before commit',
             }[label]
           }

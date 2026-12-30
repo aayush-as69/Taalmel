@@ -52,6 +52,8 @@ await writeFile('portable/Taalmel.html', html)
 console.log('Offline player written to portable/Taalmel.html')
 for (const path of [
   'labs',
+  'simulation',
+  'challenge/last-ticket/v1',
   'teach',
   'classroom',
   ...['transfers', 'inventory', 'delivery', 'sqlite-wal'].flatMap((id) =>

@@ -1,3 +1,4 @@
+import { msg } from '../locale.js'
 import {
   Lightbulb,
   Ticket,
@@ -31,48 +32,53 @@ export function Prediction({ state, act, frame }) {
   return (
     <section
       className={'panel prediction ' + (complete ? (frame.conserved ? 'good' : 'bad') : '')}
-      aria-label="Prediction and result"
+      aria-label={msg('Prediction and result')}
     >
       <div className="eyebrow">
         <Icon />
-        {!step ? 'Your prediction' : complete ? 'Result' : 'In progress'}
+        {msg(!step ? 'Your prediction' : complete ? 'Result' : 'In progress')}
       </div>
       {!step ? (
         <>
-          <h2>How many bookings will go through?</h2>
+          <h2>{msg('How many bookings will go through?')}</h2>
           <div className="choices">
             {['One', 'Two'].map((label, i) => (
               <button
-                key={label}
+                key={msg(label)}
                 aria-pressed={prediction === i + 1}
                 className="btn"
                 onClick={() => act('predict', { value: i + 1 })}
               >
-                {label}
+                {msg(label)}
               </button>
             ))}
           </div>
           <button className="skip" onClick={() => actThenFocus('toggle')}>
-            {state.playing ? 'Pause' : prediction ? 'Play my prediction' : 'Play without guessing'}
+            {state.playing
+              ? 'Pause'
+              : prediction
+                ? msg('Play my prediction')
+                : msg('Play without guessing')}
           </button>
         </>
       ) : (
         <>
-          <h2>{complete ? title : 'Turn ' + step + ' of 4'}</h2>
-          <p>{detail}</p>
+          <h2>{complete ? msg(title) : msg('Turn ') + step + msg(' of 4')}</h2>
+          <p>{msg(detail)}</p>
           {complete && prediction !== null && (
             <p className="answer">
-              {correct ? 'Correct.' : 'You predicted ' + prediction + '.'} {frame.confirmed.length}{' '}
-              {frame.confirmed.length === 1 ? 'booking' : 'bookings'} went through.
+              {correct ? msg('Correct.') : msg('You predicted ') + prediction + '.'}{' '}
+              {frame.confirmed.length} {frame.confirmed.length === 1 ? 'booking' : 'bookings'}{' '}
+              {msg('went through.')}
             </p>
           )}
           {complete && (
             <button className="link" onClick={continueLesson}>
               {state.mode !== 'plain'
-                ? 'Compare with plain read'
+                ? msg('Compare with plain read')
                 : frame.conserved
-                  ? 'Swap steps 2 and 3'
-                  : 'Try a row lock'}
+                  ? msg('Swap steps 2 and 3')
+                  : msg('Try a row lock')}
             </button>
           )}
         </>
@@ -86,15 +92,15 @@ export function Ledger({ frame }) {
     <section className="panel ledger" aria-labelledby="ledger-title">
       <h2 id="ledger-title">
         <Ticket />
-        Ticket ledger
+        {msg('Ticket ledger')}
       </h2>
       <div className="stats">
         <div>
-          <span>Tickets left</span>
+          <span>{msg('Tickets left')}</span>
           <strong data-testid="stock">{frame.remaining}</strong>
         </div>
         <div>
-          <span>Booked</span>
+          <span>{msg('Booked')}</span>
           <strong data-testid="bookings" className={!frame.conserved ? 'bad-number' : ''}>
             {frame.confirmed.length}
           </strong>
@@ -106,17 +112,18 @@ export function Ledger({ frame }) {
           return (
             <div className="between" key={id}>
               <span className="flex">
-                <Buyer id={id} /> Buyer {id}
+                <Buyer id={id} /> {msg('Buyer')} {id}
               </span>
               <span>
                 {buyer.waitingFor ? (
                   <>
-                    <LockKeyhole /> {buyer.queued ? 'Queued' : 'Waiting for ' + buyer.waitingFor}
+                    <LockKeyhole />{' '}
+                    {buyer.queued ? msg('Queued') : msg('Waiting for ') + buyer.waitingFor}
                   </>
                 ) : buyer.seen == null ? (
-                  'No read yet'
+                  msg('No read yet')
                 ) : (
-                  'Last read ' + buyer.seen
+                  msg('Last read ') + buyer.seen
                 )}
               </span>
             </div>
@@ -127,13 +134,13 @@ export function Ledger({ frame }) {
         {!frame.confirmed.length ? (
           <div className="empty">
             <ReceiptText />
-            No receipts yet
+            {msg('No receipts yet')}
           </div>
         ) : (
           frame.confirmed.map((id) => (
             <div key={id} className={'stub ' + id} data-testid="receipt">
-              <CircleCheck /> Buyer {id}
-              <span>Confirmed</span>
+              <CircleCheck /> {msg('Buyer')} {id}
+              <span>{msg('Confirmed')}</span>
               <i />
             </div>
           ))

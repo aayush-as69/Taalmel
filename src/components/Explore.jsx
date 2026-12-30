@@ -1,3 +1,4 @@
+import { msg } from '../locale.js'
 import { useState } from 'react'
 import { Lightbulb, Network, Table2, ChevronDown, CheckCheck, BookOpenCheck } from 'lucide-react'
 import { ORDERS, MODES, EDGES, getRun, findFailure, selectFrame } from '../engine/index.js'
@@ -8,18 +9,19 @@ function Matrix({ state, open, db }) {
     <details className="panel disclosure">
       <summary>
         <Table2 />
-        Compare all six orders
+        {msg('Compare all six orders')}
         <ChevronDown />
       </summary>
       <div className="explore-body">
         <p>
-          Choose a cell to open that result. Each cell shows the number of bookings and who received
-          them.
+          {msg(
+            'Choose a cell to open that result. Each cell shows the number of bookings and who received them.',
+          )}
         </p>
         <table className="matrix">
           <thead>
             <tr>
-              <th scope="col">Order</th>
+              <th scope="col">{msg('Order')}</th>
               {MODES.map((m) => (
                 <th scope="col" key={m}>
                   {strategies[m]}
@@ -51,8 +53,9 @@ function Matrix({ state, open, db }) {
           </tbody>
         </table>
         <p className="quiet">
-          The six orders cover two actions per buyer. They do not measure how often a real booking
-          service would oversell.
+          {msg(
+            'The six orders cover two actions per buyer. They do not measure how often a real booking service would oversell.',
+          )}
         </p>
       </div>
     </details>
@@ -71,7 +74,7 @@ const positions = {
 }
 function Graph({ order, path, choose }) {
   return (
-    <div className="graph" role="group" aria-label="Adjacent swaps. Select an order to try it.">
+    <div className="graph" role="group" aria-label={msg('Adjacent swaps. Select an order to try it.')}>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         {EDGES.map(([a, b]) => {
           const highlighted =
@@ -128,14 +131,15 @@ function Search({ db, state, change }) {
   return (
     <div className="explore-body">
       <p>
-        Find the fewest swaps that cause an oversale under{' '}
-        <strong>{strategies[mode].toLowerCase()}</strong>. Each line swaps two adjacent requests.
+        {msg('Find the fewest swaps that cause an oversale under')}{' '}
+        <strong>{strategies[mode].toLowerCase()}</strong>
+        {msg('. Each line swaps two adjacent requests.')}
       </p>
       <Graph order={order} path={stage === 2 ? path : []} choose={change} />
       <ul className="sr">
         {EDGES.map(([a, b]) => (
           <li key={a + b}>
-            {a} connects to {b}
+            {a} {msg('connects to')} {b}
           </li>
         ))}
       </ul>
@@ -147,20 +151,22 @@ function Search({ db, state, change }) {
               {path.join(' → ')} · {swaps.length} {swaps.length === 1 ? 'swap' : 'swaps'}
             </p>
           )}
-          <p>Checked {explored} of 6 orders using breadth-first search.</p>
+          <p>
+            {msg('Checked')} {explored} {msg('of 6 orders using breadth-first search.')}
+          </p>
         </div>
       )}
       <div className="flex">
         <button className="btn outline" onClick={() => setStage(1)}>
           <Lightbulb />
-          Hint
+          {msg('Hint')}
         </button>
         <button className="btn outline" onClick={() => setStage(2)}>
-          Reveal path
+          {msg('Reveal path')}
         </button>
         {stage === 2 && swaps.length > 0 && (
           <button className="btn primary" onClick={() => change(path.at(-1))}>
-            Apply
+            {msg('Apply')}
           </button>
         )}
       </div>
@@ -174,7 +180,7 @@ function Challenge({ db, open }) {
   const modes = ['lock', 'guard']
   return (
     <div className="explore-body">
-      <p>A checks, B checks, B tries to finish, then A finishes. Who gets the ticket?</p>
+      <p>{msg('A checks, B checks, B tries to finish, then A finishes. Who gets the ticket?')}</p>
       {modes.map((m) => (
         <div className="quiz" key={m} role="group" aria-label={strategies[m]}>
           <strong>{strategies[m]}</strong>
@@ -188,7 +194,7 @@ function Challenge({ db, open }) {
                 setRevealed(false)
               }}
             >
-              Buyer {id}
+              {msg('Buyer')} {id}
             </button>
           ))}
         </div>
@@ -199,7 +205,7 @@ function Challenge({ db, open }) {
         onClick={() => setRevealed(true)}
       >
         <CheckCheck />
-        Check predictions
+        {msg('Check predictions')}
       </button>
       {revealed && (
         <div className="solutions" role="status">
@@ -210,7 +216,7 @@ function Challenge({ db, open }) {
             return (
               <div key={mode}>
                 <strong>
-                  {strategies[mode]} · {answers[mode] === who ? 'Correct' : 'Try again'}
+                  {strategies[mode]} · {answers[mode] === who ? msg('Correct') : msg('Try again')}
                 </strong>
                 <p>
                   {mode === 'lock'
@@ -218,12 +224,14 @@ function Challenge({ db, open }) {
                     : `${who} made the first successful update. A’s later update changed no row.`}
                 </p>
                 <button className="link" onClick={() => open('ABBA', mode, turn)}>
-                  See {who} book on turn {turn}
+                  {msg('See')} {who} {msg('book on turn')} {turn}
                 </button>
               </div>
             )
           })}
-          <p className="quiet">Both fixes protect this ticket count. Neither guarantees a fair queue.</p>
+          <p className="quiet">
+            {msg('Both fixes protect this ticket count. Neither guarantees a fair queue.')}
+          </p>
         </div>
       )}
     </div>
@@ -246,7 +254,7 @@ export default function Explore({ state, db, act }) {
   return (
     <section
       className="explore"
-      aria-label="Explore the experiment"
+      aria-label={msg('Explore the experiment')}
       onClickCapture={(e) => {
         if (e.target.closest('summary')) act('pause')
       }}
@@ -254,7 +262,7 @@ export default function Explore({ state, db, act }) {
       <details className="panel disclosure">
         <summary>
           <Network />
-          Find the smallest change
+          {msg('Find the smallest change')}
           <ChevronDown />
         </summary>
         <Search key={state.order + state.mode} db={db} state={state} change={change} />
@@ -263,7 +271,7 @@ export default function Explore({ state, db, act }) {
       <details className="panel disclosure">
         <summary>
           <BookOpenCheck />
-          Who gets the ticket in ABBA under each fix?
+          {msg('Who gets the ticket in ABBA under each fix?')}
           <ChevronDown />
         </summary>
         <Challenge db={db} open={open} />

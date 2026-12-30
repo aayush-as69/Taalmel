@@ -1,3 +1,9 @@
+import Inventory from './Inventory'
+import { changeLanguage, hindiEnabled } from './locale'
+import { msg } from './locale.js'
+import cases from './cases.json'
+import Network from './Network'
+import { align, position } from './compare'
 import { Evidence, Decisions } from './Evidence'
 import { Projection, Replay } from './Replay'
 import translated from './hi.json'
@@ -30,7 +36,7 @@ function link(route) {
 }
 const [mode, id, v, extra] = path.split('/')
 export const active =
-  ['labs', 'teach', 'classroom', 'challenge', 'assignment'].includes(mode) ||
+  ['labs', 'teach', 'classroom', 'challenge', 'assignment', 'simulation'].includes(mode) ||
   (mode === 'lab' && id !== 'last-ticket')
 function save(k, val) {
   try {
@@ -48,17 +54,20 @@ function get(k) {
   }
 }
 function Challenge({ t }) {
-  const q = [...t(questions[id].slice(0, 10), translated[id]), questions[id][10]],
+  const alternate = params.get('case') === 'm7',
+    slot = alternate ? id + '-m7' : id
+  const [english, hindi] = alternate ? cases[id] : [questions[id], translated[id]]
+  const q = [...t(english.slice(0, 10), hindi), english[10]],
     [a, set] = useState(() => {
-      const draft = get('draft' + id)
+      const draft = get('draft' + slot)
       return typeof draft === 'string' && /^[01-]{1,8}$/.test(draft) ? draft : ''
     }),
-    [hint, h] = useState(() => Number(get('hint' + id)) || 0),
-    [history, keep] = useState(() => get(id) || [])
+    [hint, h] = useState(() => Number(get('hint' + slot)) || 0),
+    [history, keep] = useState(() => (Array.isArray(get(slot)) ? get(slot) : []))
   const result = grade(q[10], a)
   function answer(x) {
     const next = a + x
-    if (!save('draft' + id, next)) alert('Storage unavailable · practice only')
+    save('draft' + slot, next)
     if (next.length === 9) {
       const list = [
         ...history,
@@ -78,7 +87,7 @@ function Challenge({ t }) {
           ...grade(q[10], next),
         },
       ]
-      save(id, list)
+      save(slot, list)
       keep(list)
     }
     set(next)
@@ -86,7 +95,7 @@ function Challenge({ t }) {
   return (
     <section>
       <strong>
-        Challenge · {id} · {a.length}/9
+        {msg('Challenge ·')} {id} · {a.length}/9
       </strong>
       <h2>{q[0]}</h2>
       {a.length < 9 ? (
@@ -94,35 +103,42 @@ function Challenge({ t }) {
           <p>{q[a.length + 1]}</p>
           <button onClick={() => answer('1')}>{t('Yes', 'हाँ')}</button>
           <button onClick={() => answer('0')}>{t('No', 'नहीं')}</button>
-          <button onClick={() => answer('-')}>Skip</button>
+          <button onClick={() => answer('-')}>{msg('Skip')}</button>
           <button
             disabled={hint >= 3}
             onClick={() => {
-              save('hint' + id, hint + 1)
+              save('hint' + slot, hint + 1)
               h(hint + 1)
             }}
           >
-            Hint
+            {msg('Hint')}
           </button>
           {hint > 0 && (
             <p>
               {
                 [
-                  'Separate the request from the committed change.',
+                  msg('Separate the request from the committed change.'),
                   {
-                    transfers: 'Draw an arrow from each waiter to the current holder.',
-                    inventory: 'Check B’s read before A rolls back.',
-                    delivery: 'Check the original request ID in the store.',
-                    'sqlite-wal': 'Find the point where A ends the transaction.',
+                    'last-ticket': msg('Check when B reads the seat count.'),
+                    transfers: msg('Draw an arrow from each waiter to the current holder.'),
+                    inventory: msg('Check B’s read before A rolls back.'),
+                    delivery: msg('Check the original request ID in the store.'),
+                    'sqlite-wal': msg('Find the point where A ends the transaction.'),
                   }[id],
                   {
-                    transfers:
+                    'last-ticket': msg('A receipt must follow a successful guarded change.'),
+                    transfers: msg(
                       'One arrow still lets the holder proceed. A closed loop prevents progress.',
-                    inventory:
+                    ),
+                    inventory: msg(
                       'At Read Uncommitted InnoDB can return a value that is later rolled back.',
-                    delivery: 'Store the ID, effect and receipt together. Reuse the ID for a retry.',
-                    'sqlite-wal':
+                    ),
+                    delivery: msg(
+                      'Store the ID, effect and receipt together. Reuse the ID for a retry.',
+                    ),
+                    'sqlite-wal': msg(
                       'A new transaction can see the commit. An old snapshot cannot be upgraded after another writer commits.',
+                    ),
                   }[id],
                 ][hint - 1]
               }
@@ -132,25 +148,39 @@ function Challenge({ t }) {
       ) : (
         <>
           <h2>
-            {result.score}/10 · {result.mastery ? 'Mastered' : 'Practice again'}
+            {result.score}/10 · {msg(result.mastery ? 'Mastered' : 'Practice again')}
           </h2>
           {[...a].map((x, i) => (
             <p key={i}>
-              {x === q[10][i] ? '✓' : '×'} {q[i + 1]} · You chose{' '}
-              {x === '-' ? 'skip' : +x ? 'yes' : 'no'} · Correct {+q[10][i] ? 'yes' : 'no'}
+              {x === q[10][i] ? '✓' : '×'} {q[i + 1]} {msg('· You chose')}{' '}
+              {x === '-' ? t('skip', 'छोड़ा') : +x ? t('yes', 'हाँ') : t('no', 'नहीं')} {msg('· Correct')}{' '}
+              {+q[10][i] ? t('yes', 'हाँ') : t('no', 'नहीं')}
             </p>
           ))}
           <button
             onClick={() => {
               set('')
               h(0)
-              save('hint' + id, 0)
-              save('draft' + id, '')
+              save('hint' + slot, 0)
+              save('draft' + slot, '')
             }}
           >
-            Retry
+            {msg('Retry')}
           </button>
-          <a href={link('lab/' + id + '/v1')}>Review evidence</a>
+          <p>
+            <a
+              href={link('challenge/' + id + '/v1') + (alternate ? '' : (file ? '&' : '?') + 'case=m7')}
+            >
+              {t('Try another case', 'दूसरा उदाहरण')}
+            </a>
+          </p>
+          <a
+            href={
+              id === 'last-ticket' && file ? '?order=ABAB&mode=lock&step=2' : link('lab/' + id + '/v1')
+            }
+          >
+            {msg('Review evidence')}
+          </a>
         </>
       )}
     </section>
@@ -160,28 +190,29 @@ function Board({ frames, n, seek, label }) {
   const f = frames[n]
   return (
     <section>
-      <small>{label}</small>
+      <small>{msg(label)}</small>
       {f ? (
         <>
-          <h2 aria-live="polite">{f.title}</h2>
+          <h2 aria-live="polite">{msg(f.title)}</h2>
           <Evidence id={id} frames={frames} n={n} seek={seek} />
           <details>
-            <summary>Inspector</summary>
+            <summary>{msg('Inspector')}</summary>
             <code>{f.sql || 'Initial state'}</code>
           </details>
           {frames.slice(0, n + 1).map((r, i) => (
             <button
+              disabled={!r}
               className="event"
               aria-current={n === i ? 'step' : undefined}
               key={i}
               onClick={() => seek(i)}
             >
-              {i} {r.title}
+              {i} {msg(r?.title || msg('No request at this checkpoint'))}
             </button>
           ))}
         </>
       ) : (
-        <p>No matching turn</p>
+        <p>{msg('No matching request. This action is delayed or absent in this run.')}</p>
       )}
     </section>
   )
@@ -192,26 +223,40 @@ function Player({ t }) {
   const [r, select] = useState(Number(params.get('run') || 0)),
     [n, set] = useState(Number(params.get('step') || 0)),
     [play, toggle] = useState(false),
-    [compare, c] = useState(''),
+    [compare, c] = useState(() => (params.has('compare') ? keys[Number(params.get('compare'))] : '')),
     [guess, g] = useState('')
-  const frames = data[keys[r]],
+  const raw = data[keys[r]],
+    { left: frames, right: other, diff } = align(raw || [], data[compare]),
+    actual = position(frames, n),
     end = (frames?.length || 0) - 1
   const valid =
-    !!frames &&
+    !!raw &&
+    (!params.has('compare') || Number(params.get('compare')) < keys.length) &&
+    (!compare ||
+      (compare !== keys[r] &&
+        (id === 'transfers' || compare.split(' · ')[0] === keys[r].split(' · ')[0]))) &&
     n <= end &&
     [...params].every(
       ([k, x]) =>
-        ((file && k === 'page') || (['run', 'step'].includes(k) && /^(0|[1-9]\d*)$/.test(x))) &&
+        ((file && k === 'page') ||
+          (['run', 'step', 'compare'].includes(k) && /^(0|[1-9]\d*)$/.test(x))) &&
         params.getAll(k).length === 1,
     )
-  const url = link(path) + (file ? '&' : '?') + 'run=' + r + '&step=' + n
+  const url =
+    link(path) +
+    (file ? '&' : '?') +
+    'run=' +
+    r +
+    '&step=' +
+    n +
+    (compare ? '&compare=' + keys.indexOf(compare) : '')
   function branch(i) {
     const next = data[keys[i]]
     let shared = 0
     while (
-      shared <= n &&
+      shared <= actual &&
       next[shared] &&
-      JSON.stringify(next[shared]) === JSON.stringify(frames[shared])
+      JSON.stringify(next[shared]) === JSON.stringify(raw[shared])
     )
       shared++
     select(i)
@@ -225,7 +270,11 @@ function Player({ t }) {
   }
   useEffect(() => {
     if (valid) {
-      window.history.replaceState(null, '', url)
+      try {
+        window.history.replaceState(null, '', url)
+      } catch {
+        /* restricted file viewer */
+      }
       save('recent', url)
     }
   }, [url, valid])
@@ -247,11 +296,9 @@ function Player({ t }) {
   if (!valid)
     return (
       <p>
-        Invalid replay. <a href={link(path)}>Start again</a>
+        {msg('Invalid replay.')} <a href={link(path)}>{msg('Start again')}</a>
       </p>
     )
-  const other = data[compare],
-    diff = frames.findIndex((f, i) => f.title !== other?.[i]?.title || f.state !== other?.[i]?.state)
   return (
     <>
       <label>
@@ -290,21 +337,39 @@ function Player({ t }) {
         </span>
       </div>
       <input
-        aria-label="Turn"
+        aria-label={msg('Turn')}
         type="range"
         min="0"
         max={end}
         value={n}
         onChange={(e) => seek(+e.target.value)}
       />
-      <Decisions id={id} keys={keys} r={r} n={n} frames={frames} branch={branch} />
+      {id === 'delivery' && (
+        <p>
+          <a href={link('simulation')}>{msg('Inject faults step by step →')}</a>
+        </p>
+      )}
+      {id === 'inventory' && (
+        <Inventory
+          key={keys[r]}
+          t={t}
+          name={keys[r]}
+          keys={keys}
+          branch={branch}
+          frames={frames}
+          n={n}
+        />
+      )}
+      <Decisions id={id} keys={keys} r={r} n={actual} frames={raw} branch={branch} />
       <div className="boards">
         <Board
           frames={frames}
           n={n}
           seek={seek}
           label={
-            id === 'delivery' ? 'Simulated · one intent, atomic store' : 'Recorded · committed state'
+            id === 'delivery'
+              ? msg('Simulated · one intent, atomic store')
+              : msg('Recorded · committed state')
           }
         />
         {other && (
@@ -316,7 +381,7 @@ function Player({ t }) {
           />
         )}
       </div>
-      {frames[n].edges?.length === 1 && (
+      {frames[n]?.edges?.length === 1 && (
         <p>
           {t('Who can still proceed?', 'कौन आगे बढ़ सकता है?')}{' '}
           {['A', 'B'].map((x) => (
@@ -325,30 +390,31 @@ function Player({ t }) {
             </button>
           ))}{' '}
           {guess &&
-            (frames[n].edges[0].startsWith(guess)
-              ? 'That session is waiting.'
-              : 'Yes · the holder can proceed.')}
+            (frames[n]?.edges[0].startsWith(guess)
+              ? msg('That session is waiting.')
+              : msg('Yes · the holder can proceed.'))}
         </p>
       )}
       {id === 'inventory' && (
         <p>
           {keys[r].includes('PostgreSQL') && keys[r].includes('Read Uncommitted')
-            ? 'PostgreSQL treats Read Uncommitted as Read Committed. '
+            ? msg('PostgreSQL treats Read Uncommitted as Read Committed. ')
             : ''}
-          {keys[r].includes('Locking') ? 'Locking read' : 'Plain read'} · One observed schedule. Unlisted
-          combinations are unrecorded.
+          {keys[r].includes('Locking') ? msg('Locking read') : msg('Plain read')}{' '}
+          {msg('· One observed schedule. Unlisted combinations are unrecorded.')}
         </p>
       )}
       <label>
-        Compare{' '}
+        {msg('Compare')}{' '}
         <select
           value={compare}
           onChange={(e) => {
-            toggle(false)
-            c(e.target.value)
+            const next = e.target.value
+            seek(align(raw, data[next]).left.indexOf(raw[actual]))
+            c(next)
           }}
         >
-          <option value="">Off</option>
+          <option value="">{msg('Off')}</option>
           {keys
             .filter(
               (k) =>
@@ -361,32 +427,34 @@ function Player({ t }) {
       </label>
       {other &&
         (diff < 0 ? (
-          'Same observations through this run'
+          msg('Same observations through this run')
         ) : (
-          <button onClick={() => seek(diff)}>First difference · {diff}</button>
+          <button onClick={() => seek(diff)}>
+            {msg('First difference ·')} {diff}
+          </button>
         ))}
       <div>
-        <button onClick={() => seek(0)}>Reset</button>
-        <button onClick={() => seek(end)}>Run to end</button>
+        <button onClick={() => seek(0)}>{msg('Reset')}</button>
+        <button onClick={() => seek(end)}>{msg('Run to end')}</button>
         <button
           onClick={async () => {
             try {
               await navigator.clipboard.writeText(location.href)
             } catch {
-              prompt('Copy replay', location.href)
+              prompt(msg('Copy replay'), location.href)
             }
           }}
         >
-          Copy replay
+          {msg('Copy replay')}
         </button>
-        <button onClick={() => window.print()}>Print</button>
+        <button onClick={() => window.print()}>{msg('Print')}</button>
       </div>
       <Replay
         id={id}
         keys={keys}
         data={data}
         run={keys[r]}
-        n={n}
+        n={actual}
         restore={(i, j) => {
           select(i)
           seek(j)
@@ -394,7 +462,25 @@ function Player({ t }) {
           g('')
         }}
       />
-      <a href={link('challenge/' + id + '/v1')}>Start challenge →</a>
+      <a href={link('challenge/' + id + '/v1')}>{msg('Start challenge →')}</a>
+      {n === end && (
+        <p>
+          <a
+            href={link(
+              'lab/' +
+                {
+                  transfers: 'inventory',
+                  inventory: 'delivery',
+                  delivery: 'sqlite-wal',
+                  'sqlite-wal': 'transfers',
+                }[id] +
+                '/v1',
+            )}
+          >
+            {t('Next experiment →', 'अगला प्रयोग →')}
+          </a>
+        </p>
+      )}
     </>
   )
 }
@@ -404,75 +490,90 @@ export default function Labs() {
       ? 'dark'
       : 'light'
   }, [])
-  const [hi, set] = useState(() => get('hi') === true)
+  const hi = hindiEnabled()
   const t = (a, b) => (hi ? b : a)
   const title = (i) => (hi ? hindi : titles)[i]
-  const ids = Object.keys(labs)
+  const ids = Object.keys(labs),
+    allSlots = Object.keys(questions).flatMap((x) => [x, x + '-m7'])
   return (
     <main className="labs" lang={hi ? 'hi' : 'en'}>
       <nav>
         <a href={file ? location.pathname : '/'}>तालमेल</a>{' '}
-        <a href={link('labs')}>{t('Explore labs', 'प्रयोग')}</a> <a href={link('teach')}>Teach</a>{' '}
-        {!file && <a href="/classroom">Classroom</a>}{' '}
+        <a href={link('labs')}>{t('Explore labs', 'प्रयोग')}</a>{' '}
+        <a href={link('teach')}>{msg('Teach')}</a> {!file && <a href="/classroom">{msg('Classroom')}</a>}{' '}
         <button
           onClick={() => {
-            save('hi', !hi)
-            set(!hi)
+            changeLanguage()
           }}
         >
           {hi ? 'English' : 'हिन्दी'}
         </button>
       </nav>
-      {['labs', 'teach'].includes(mode) ? (
+      {mode === 'simulation' ? (
+        <Network link={link} />
+      ) : ['labs', 'teach'].includes(mode) ? (
         <>
           <h1>
             {mode === 'teach'
-              ? 'Project a question'
+              ? msg('Project a question')
               : t('Find the failure. Prove the fix.', 'गलती खोजें। सुधार साबित करें।')}
           </h1>
           {mode === 'teach' && <Projection catalog={t(questions, translated)} />}
           {mode !== 'teach' &&
-            get('recent')?.match?.(/^(\/|\?page=)lab\/[a-z-]+\/v1[?&]run=\d+&step=\d+$/) && (
-              <a href={get('recent')}>Resume →</a>
-            )}
+            get('recent')?.match?.(
+              /^(\/|\?page=)lab\/[a-z-]+\/v1[?&]run=\d+&step=\d+(&compare=\d+)?$/,
+            ) && <a href={get('recent')}>{msg('Resume →')}</a>}
           <div className="boards">
             {ids.map((k, i) => (
               <section key={k}>
                 <small>
-                  0{i + 1} / {k} · {k === 'delivery' ? 'Simulated' : 'Recorded'}
+                  0{i + 1} / {k} · {k === 'delivery' ? msg('Simulated') : msg('Recorded')}
                 </small>
                 <h2>{title(i)}</h2>
-                <a href={link('lab/' + k + '/v1')}>Explore →</a>
+                <a href={link('lab/' + k + '/v1')}>{msg('Explore →')}</a>
                 <a style={{ marginLeft: 16 }} href={link('challenge/' + k + '/v1')}>
-                  Challenge
+                  {msg('Challenge')}
                 </a>
                 {mode !== 'teach' && get(k)?.length > 0 && (
                   <p>
-                    First {get(k)[0].status} {get(k)[0].score}/10 · Latest {get(k).at(-1).score}/10
+                    {msg('First')} {get(k)[0].status} {get(k)[0].score}
+                    {msg('/10 · Latest')} {get(k).at(-1).score}/10
                   </p>
                 )}
               </section>
             ))}
           </div>
-          <a href={file ? '?order=ABAB&mode=plain&step=0' : '/lab/last-ticket/v1'}>The last ticket</a>{' '}
+          <a href={link('challenge/last-ticket/v1')}>{msg('Ticket challenge')}</a> ·{' '}
+          <a href={file ? '?order=ABAB&mode=plain&step=0' : '/lab/last-ticket/v1'}>
+            {msg('The last ticket')}
+          </a>{' '}
           <button
             onClick={() => {
               if (confirm('Clear local practice?')) {
-                for (const k of [...ids, ...ids.flatMap((x) => ['draft' + x, 'hint' + x]), 'recent'])
+                for (const k of [
+                  ...allSlots,
+                  ...allSlots.flatMap((x) => ['draft' + x, 'hint' + x]),
+                  'recent',
+                ])
                   save(k, null)
                 location.reload()
               }
             }}
           >
-            Clear practice
+            {msg('Clear practice')}
           </button>
         </>
       ) : ['classroom', 'assignment'].includes(mode) && !file ? (
-        <Classroom hi={hi} />
-      ) : ids.includes(id) && v === 'v1' && extra === undefined ? (
+        <Classroom hi={hi} assignment={mode === 'assignment' ? id : null} />
+      ) : (ids.includes(id) || (mode === 'challenge' && id === 'last-ticket')) &&
+        v === 'v1' &&
+        extra === undefined ? (
         mode === 'challenge' ? (
-          [...params.keys()].some((k) => !file || k !== 'page') ? (
-            <p>Invalid challenge link</p>
+          [...params].some(
+            ([k, x]) =>
+              params.getAll(k).length !== 1 || !((file && k === 'page') || (k === 'case' && x === 'm7')),
+          ) ? (
+            <p>{msg('Invalid challenge link')}</p>
           ) : (
             <Challenge t={t} />
           )
@@ -483,7 +584,7 @@ export default function Labs() {
           </>
         )
       ) : (
-        <p>Unknown lesson</p>
+        <p>{msg('Unknown lesson')}</p>
       )}
     </main>
   )

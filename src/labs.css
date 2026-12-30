@@ -166,3 +166,48 @@
 .labs .accounts strong {
   font: 700 1.5rem var(--heading);
 }
+.language {
+  min-height: 44px;
+  min-width: 44px;
+  color: var(--a);
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+html:lang(hi) :is(h1, h2, h3, p, button, small, label, summary, a) {
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+html:lang(hi) :is(.pitch h1, .hero h1) {
+  font-size: clamp(2rem, 4vw, 4rem);
+}
+html:lang(hi) :is(.home-actions, .tools, .choices) {
+  flex-wrap: wrap;
+}
+html:lang(hi) .btn {
+  height: auto;
+  white-space: normal;
+  min-height: 44px;
+}
+.home-header .language {
+  flex: none;
+  white-space: nowrap;
+}
+html:lang(hi) .brand,
+.language {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+.labs a[download] {
+  margin-inline-end: 16px;
+}
+@media (min-width: 801px) and (max-width: 1024px) {
+  .home-header nav {
+    gap: 14px;
+  }
+  .home-header .home-width {
+    gap: 14px;
+  }
+  .home-header .brand [lang] {
+    display: none;
+  }
+}

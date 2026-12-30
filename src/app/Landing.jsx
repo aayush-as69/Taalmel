@@ -1,3 +1,5 @@
+import Language from '../Language.jsx'
+import { msg } from '../locale.js'
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   ArrowRight,
@@ -80,19 +82,20 @@ function Navigation() {
             ref={trigger}
             aria-expanded={expanded}
             aria-controls="home-nav"
-            aria-label={expanded ? 'Close menu' : 'Open menu'}
+            aria-label={expanded ? msg('Close menu') : msg('Open menu')}
             className="icon menu-toggle"
             onClick={() => setExpanded(!expanded)}
           >
             {expanded ? <X /> : <Menu />}
           </button>
         </div>
-        <nav id="home-nav" aria-label="Main" className={expanded ? 'expanded' : ''}>
+        <nav id="home-nav" aria-label={msg('Main')} className={expanded ? 'expanded' : ''}>
+          <Language />
           <a href="#how-it-works" aria-current={active === 'how-it-works' ? 'location' : undefined}>
-            How it works
+            {msg('How it works')}
           </a>
           <a href="#experiment" aria-current={active === 'experiment' ? 'location' : undefined}>
-            Experiment
+            {msg('Experiment')}
           </a>
           <a
             href="https://github.com/aayush-as69/Taalmel"
@@ -100,7 +103,7 @@ function Navigation() {
             rel="noreferrer"
             className="repo"
           >
-            <Github /> GitHub <ArrowUpRight />
+            <Github /> {msg('GitHub')} <ArrowUpRight />
           </a>
         </nav>
       </div>
@@ -114,28 +117,32 @@ function Welcome({ openLab }) {
       <div className="home-width">
         <div className="pitch">
           <span className="kicker">
-            <Database /> PostgreSQL concurrency lab
+            <Database /> {msg('PostgreSQL concurrency lab')}
           </span>
           <h1 id="landing-title">
-            Can you sell the
-            <br /> last ticket <em>twice?</em>
+            {msg('Can you sell the')}
+            <br /> {msg('last ticket')} <em>{msg('twice?')}</em>
           </h1>
-          <p>Two buyers. One ticket. Change the order of their requests and see who gets a receipt.</p>
+          <p>
+            {msg(
+              'Two buyers. One ticket. Change the order of their requests and see who gets a receipt.',
+            )}
+          </p>
           <div className="home-actions">
             <button className="btn primary" onClick={() => openLab('AABB')}>
-              Play the race <ArrowRight />
+              {msg('Play the race')} <ArrowRight />
             </button>
             <button className="btn outline" onClick={() => openLab('ABAB', 'plain', 0, true)}>
-              <Play /> Watch replay
+              <Play /> {msg('Watch replay')}
             </button>
           </div>
           <div className="no-setup">
-            <CircleCheck /> No sign-up <span>·</span> No database setup
+            <CircleCheck /> {msg('No sign-up')} <span>·</span> {msg('No database setup')}
             <a
               style={{ color: 'var(--accent)' }}
               href={location.protocol === 'file:' ? '?page=labs' : '/labs'}
             >
-              Explore labs
+              {msg('Explore labs')}
             </a>
           </div>
         </div>
@@ -151,21 +158,23 @@ function Walkthrough({ db, demo, setDemo, setOrder, openLab }) {
   return (
     <section id="how-it-works" className="how chapter" aria-labelledby="walk-title" tabIndex={-1}>
       <div className="home-width">
-        <span className="kicker">How it works</span>
+        <span className="kicker">{msg('How it works')}</span>
         <h2 id="walk-title">
-          One swap changes <em>everything.</em>
+          {msg('One swap changes')} <em>{msg('everything.')}</em>
         </h2>
         <p className="lede">
-          Each buyer checks stock, then tries to book. Swap the middle two steps to change the outcome.
+          {msg(
+            'Each buyer checks stock, then tries to book. Swap the middle two steps to change the outcome.',
+          )}
         </p>
-        <div className="walk-order" role="group" aria-label="Request order">
+        <div className="walk-order" role="group" aria-label={msg('Request order')}>
           {[...demo].map((id, i) => (
             <Fragment key={i}>
               <div
                 key={id}
                 className={'walk-step ' + id}
                 role="group"
-                aria-label={'Turn ' + (i + 1) + ', ' + id + ' ' + actionAt(demo, i)}
+                aria-label={msg('Turn ') + (i + 1) + ', ' + id + ' ' + actionAt(demo, i)}
               >
                 <Buyer id={id} />
                 {actionAt(demo, i)}
@@ -173,11 +182,11 @@ function Walkthrough({ db, demo, setDemo, setOrder, openLab }) {
               {i === 1 ? (
                 <button
                   className="switch"
-                  aria-label={swapped ? 'Swap back to AABB' : 'Swap steps 2 and 3'}
+                  aria-label={swapped ? msg('Swap back to AABB') : msg('Swap steps 2 and 3')}
                   onClick={() => setDemo(swapOrder(demo, 1))}
                 >
                   <ArrowRightLeft />
-                  <span>{swapped ? 'Swap back' : 'Swap'}</span>
+                  <span>{swapped ? msg('Swap back') : msg('Swap')}</span>
                 </button>
               ) : (
                 i < 3 && <ArrowRight aria-hidden="true" />
@@ -190,27 +199,33 @@ function Walkthrough({ db, demo, setDemo, setOrder, openLab }) {
           <div className="demo-details">
             <div aria-live="polite" aria-atomic="true">
               <span className={'kicker' + (frame.conserved ? '' : ' oversale')}>
-                Plain read &nbsp; / &nbsp; {demo}
+                {msg('Plain read /')} {demo}
               </span>
-              <h3>{frame.conserved ? 'One ticket. One receipt.' : 'One ticket. Two receipts.'}</h3>
+              <h3>
+                {frame.conserved ? msg('One ticket. One receipt.') : msg('One ticket. Two receipts.')}
+              </h3>
               <p>
                 {frame.conserved
-                  ? 'A books the last ticket before B checks. B sees zero tickets left and gets no receipt.'
-                  : 'Both buyers saw one ticket left. Each wrote zero and got a receipt. The stock count looks right, but the show is overbooked.'}
+                  ? msg(
+                      'A books the last ticket before B checks. B sees zero tickets left and gets no receipt.',
+                    )
+                  : msg(
+                      'Both buyers saw one ticket left. Each wrote zero and got a receipt. The stock count looks right, but the show is overbooked.',
+                    )}
               </p>
             </div>
             <div className="home-actions">
               {swapped ? (
                 <a className="btn primary" href="#experiment" onClick={() => setOrder(demo)}>
-                  Compare fixes <ArrowRight />
+                  {msg('Compare fixes')} <ArrowRight />
                 </a>
               ) : (
                 <button className="btn primary" onClick={() => setDemo(swapOrder(demo, 1))}>
-                  Try the swap <ArrowRightLeft />
+                  {msg('Try the swap')} <ArrowRightLeft />
                 </button>
               )}
               <button className="link" onClick={() => openLab(demo, 'plain', 0, true)}>
-                <Play /> Replay turns
+                <Play /> {msg('Replay turns')}
               </button>
             </div>
           </div>
@@ -224,7 +239,7 @@ export default function Landing({ db, openLab, demo, setDemo, order, setOrder })
   return (
     <div className="landing" id="home">
       <a className="skip-link" href="#welcome">
-        Skip to puzzle
+        {msg('Skip to puzzle')}
       </a>
       <Navigation />
       <main>

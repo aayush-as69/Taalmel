@@ -1,3 +1,4 @@
+import { msg } from '../locale.js'
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { Database, AlertTriangle, RefreshCw } from 'lucide-react'
 import { parseRecording, getRun, selectFrame, firstDifference } from '../engine/index.js'
@@ -31,7 +32,7 @@ function Lesson({ db, start }) {
   return (
     <>
       <a className="skip-link" href="#player">
-        Skip to player
+        {msg('Skip to player')}
       </a>
       <Header db={db} {...controls} />
       <main className="wrap">
@@ -40,7 +41,7 @@ function Lesson({ db, start }) {
             <AlertTriangle />
             {state.error}
             <button className="link" onClick={() => act('reset')}>
-              Open supported lesson
+              {msg('Open supported lesson')}
             </button>
           </div>
         )}
@@ -55,12 +56,12 @@ function Lesson({ db, start }) {
         <Inspector {...controls} run={run} />
         {state.attempted && <Explore {...controls} db={db} />}
         <footer>
-          <a href={location.protocol === 'file:' ? '?page=labs' : '/labs'}>Explore labs</a>
+          <a href={location.protocol === 'file:' ? '?page=labs' : '/labs'}>{msg('Explore labs')}</a>
           <span>
             <Database />
-            Recorded on PostgreSQL {db.postgres} · {db.isolation}
+            {msg('Recorded on PostgreSQL')} {db.postgres} · {db.isolation}
           </span>
-          <span>Two transactions · One observer</span>
+          <span>{msg('Two transactions · One observer')}</span>
         </footer>
       </main>
     </>
@@ -140,8 +141,8 @@ export default function App() {
         <Hero />
         {error ? (
           <section role="alert" className="panel offline">
-            <h2>Recording unavailable</h2>
-            <p>The lesson data is missing or could not be verified. No results are shown.</p>
+            <h2>{msg('Recording unavailable')}</h2>
+            <p>{msg('The lesson data is missing or could not be verified. No results are shown.')}</p>
             <button
               className="btn primary"
               onClick={() => {
@@ -150,11 +151,11 @@ export default function App() {
               }}
             >
               <RefreshCw />
-              Retry
+              {msg('Retry')}
             </button>
           </section>
         ) : (
-          <div role="status">Loading the recorded transactions…</div>
+          <div role="status">{msg('Loading the recorded transactions…')}</div>
         )}
       </main>
     </>

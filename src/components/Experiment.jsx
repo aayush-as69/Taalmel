@@ -1,3 +1,4 @@
+import { msg } from '../locale.js'
 import { useState } from 'react'
 import { ArrowRight, ChevronDown, CodeXml, Database, TriangleAlert } from 'lucide-react'
 import { ORDERS, MODES, getRun, selectFrame } from '../engine/index.js'
@@ -10,35 +11,36 @@ function SqlDialog({ order, close, openLab }) {
   const [mode, setMode] = useState('plain')
   return (
     <Dialog title={'Checkout SQL · ' + order} onDismiss={close}>
-      <div className="sql-options" role="group" aria-label="Strategy">
+      <div className="sql-options" role="group" aria-label={msg('Strategy')}>
         {MODES.map((id) => (
           <button className="btn" key={id} aria-pressed={mode === id} onClick={() => setMode(id)}>
             {strategies[id]}
           </button>
         ))}
       </div>
-      <h3>Check stock</h3>
+      <h3>{msg('Check stock')}</h3>
       <pre>
         <code>{mode === 'lock' ? queries.lock : queries.read}</code>
       </pre>
-      <h3>Finish checkout</h3>
+      <h3>{msg('Finish checkout')}</h3>
       <pre>
         <code>{mode === 'guard' ? queries.guard : queries.plain}</code>
       </pre>
       <p>
         {mode === 'guard'
-          ? 'Only insert a booking when the update returns a row.'
-          : 'If the buyer saw a ticket, the app passes that count minus one as %s.'}
+          ? msg('Only insert a booking when the update returns a row.')
+          : msg('If the buyer saw a ticket, the app passes that count minus one as %s.')}
       </p>
       <pre>
         <code>{queries.receipt + '\n' + queries.commit}</code>
       </pre>
       <p>
-        The insert uses the buyer’s ID. If no ticket is available, the transaction commits without a
-        booking.
+        {msg(
+          'The insert uses the buyer’s ID. If no ticket is available, the transaction commits without a booking.',
+        )}
       </p>
       <button className="btn primary" onClick={() => openLab(order, mode, 4)}>
-        Open in lab <ArrowRight />
+        {msg('Open in lab')} <ArrowRight />
       </button>
     </Dialog>
   )
@@ -47,14 +49,17 @@ function SqlDialog({ order, close, openLab }) {
 function summary(frame, mode, run) {
   const [winner] = frame.confirmed
   const other = winner === 'A' ? 'B' : 'A'
-  if (!frame.conserved) return 'Both buyers read one. Each writes zero and gets a receipt.'
+  if (!frame.conserved) return msg('Both buyers read one. Each writes zero and gets a receipt.')
   if (frame.buyers[other].seen === 0) {
     const waited =
       mode === 'lock' && run.frames.some((f) => f.events.some(([, kind]) => kind === 'wait'))
-    if (waited) return winner + ' locks the row first. ' + other + ' waits, then sees zero tickets left.'
-    return winner + ' books before ' + other + ' checks. ' + other + ' sees no tickets left.'
+    if (waited)
+      return winner + msg(' locks the row first. ') + other + msg(' waits, then sees zero tickets left.')
+    return (
+      winner + msg(' books before ') + other + msg(' checks. ') + other + msg(' sees no tickets left.')
+    )
   }
-  return winner + ' updates first. By the time ' + other + ' tries, the last ticket is gone.'
+  return winner + msg(' updates first. By the time ') + other + msg(' tries, the last ticket is gone.')
 }
 
 function Comparison({ db, order, mode, openLab }) {
@@ -70,7 +75,7 @@ function Comparison({ db, order, mode, openLab }) {
           onClick={() => openLab(order, mode, 4)}
         >
           {strategies[mode]}
-          <span className="sr"> — open result in lab</span>
+          <span className="sr"> {msg('— open result in lab')}</span>
         </button>
       </h3>
       <div className={'verdict ' + (frame.conserved ? buyer : 'oversale')}>
@@ -79,11 +84,11 @@ function Comparison({ db, order, mode, openLab }) {
             <span aria-hidden="true">
               <Buyer id={buyer} />
             </span>{' '}
-            Buyer {buyer} wins
+            {msg('Buyer')} {buyer} {msg('wins')}
           </>
         ) : (
           <>
-            <TriangleAlert /> Both get a ticket
+            <TriangleAlert /> {msg('Both get a ticket')}
           </>
         )}
       </div>
@@ -104,20 +109,22 @@ export default function Experiment({ db, openLab, order, setOrder }) {
       tabIndex={-1}
     >
       <div className="home-width">
-        <span className="kicker">Experiment</span>
+        <span className="kicker">{msg('Experiment')}</span>
         <h2 id="experiment-title">
-          Same order.{' '}
+          {msg('Same order.')}{' '}
           <em>
             {same
-              ? 'Same winner.'
+              ? msg('Same winner.')
               : winners[1] === winners[2]
-                ? 'Different results.'
-                : 'Different winners.'}
+                ? msg('Different results.')
+                : msg('Different winners.')}
           </em>
         </h2>
-        <p className="lede">Pick a request order to compare three ways to sell the last ticket.</p>
+        <p className="lede">
+          {msg('Pick a request order to compare three ways to sell the last ticket.')}
+        </p>
         <label className="pick-order">
-          Request order
+          {msg('Request order')}
           <span className="select">
             <select value={order} onChange={(e) => setOrder(e.target.value)}>
               {ORDERS.map((o) => (
@@ -139,15 +146,15 @@ export default function Experiment({ db, openLab, order, setOrder }) {
           <div className="db-record">
             <Database />{' '}
             <span>
-              Recorded on PostgreSQL {db.postgres} <span>·</span> {db.isolation}
+              {msg('Recorded on PostgreSQL')} {db.postgres} <span>·</span> {db.isolation}
             </span>
           </div>
           <div className="home-actions">
             <button className="btn primary" onClick={() => openLab(order)}>
-              Open in lab <ArrowRight />
+              {msg('Open in lab')} <ArrowRight />
             </button>
             <button className="btn outline" onClick={() => setSql(true)}>
-              <CodeXml /> View SQL
+              <CodeXml /> {msg('View SQL')}
             </button>
           </div>
         </div>

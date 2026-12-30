@@ -9,3 +9,8 @@ create table if not exists decisions(task int,who text,nonce text,position int c
 alter table recipients add column if not exists active text;
 alter table tasks add column if not exists released boolean not null default true;
 alter table tasks add column if not exists hindi jsonb;
+alter table tasks add column if not exists variant text not null default 'k4';
+alter table tasks add column if not exists language text not null default 'en';
+alter table tasks add column if not exists hints boolean not null default false;
+alter table recipients add column if not exists assisted boolean not null default false;
+alter table attempts add column if not exists assisted boolean not null default false;

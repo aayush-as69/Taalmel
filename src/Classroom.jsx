@@ -1,3 +1,5 @@
+import { formatDate } from './locale'
+import { msg } from './locale.js'
 import { useState, useEffect } from 'react'
 async function api(op, data = {}) {
   const response = await fetch('/api/v1/' + op, {
@@ -16,7 +18,10 @@ async function api(op, data = {}) {
   return response.json()
 }
 function Attempt({ task, run, hi }) {
-  const q = hi && task.hindi ? task.hindi : task.questions
+  const [alternate, swap] = useState(false)
+  const [initial] = useState(hi)
+  const useHindi = (alternate !== (initial !== hi)) !== (task.language === 'hi')
+  const q = useHindi && task.hindi ? task.hindi : task.questions
   const [answers, set] = useState(task.draft.answers),
     [busy, lock] = useState(false),
     [error, fail] = useState(''),
@@ -36,26 +41,37 @@ function Attempt({ task, run, hi }) {
   return (
     <div>
       <p role="status">{error}</p>
+      <button onClick={() => swap(!alternate)}>{useHindi ? 'English questions' : 'हिन्दी में प्रश्न'}</button>
       <p>{q[0]}</p>
       {answers.length < 9 ? (
         <>
           <p>{q[answers.length + 1]}</p>
+          {task.hints &&
+            (task.draft.assisted ? (
+              <p>
+                {msg(
+                  'Trace each request separately from its durable effect. Check the last committed state before answering.',
+                )}
+              </p>
+            ) : (
+              <button onClick={() => run('hint', { task: task.id })}>{msg('Use hint')}</button>
+            ))}
           <button disabled={busy} onClick={() => answer('1')}>
-            Yes
+            {msg('Yes')}
           </button>
           <button disabled={busy} onClick={() => answer('0')}>
-            No
+            {msg('No')}
           </button>
         </>
       ) : (
-        <button onClick={() => run('submit', { task: task.id, answers, nonce })}>Submit</button>
+        <button onClick={() => run('submit', { task: task.id, answers, nonce })}>{msg('Submit')}</button>
       )}
     </div>
   )
 }
-export default function Classroom({ hi }) {
+export default function Classroom({ hi, assignment }) {
   const [data, set] = useState(),
-    [msg, m] = useState('')
+    [notice, m] = useState('')
   useEffect(() => {
     api('home')
       .then(set)
@@ -89,161 +105,231 @@ export default function Classroom({ hi }) {
           <input
             key={k}
             name={k}
-            aria-label={k}
-            placeholder={k}
+            aria-label={msg(k)}
+            placeholder={msg(k)}
             required
             type={k === 'password' ? 'password' : 'text'}
           />
         ))}
-        <button>{op}</button>
+        <button>{msg(op)}</button>
       </form>
     )
   }
   return (
     <>
-      <h1>Classroom</h1>
-      <p role="status">{msg}</p>
+      <h1>{msg('Classroom')}</h1>
+      <p role="status">{msg(notice)}</p>
       {!data ? (
         <>
           {form('login', ['name', 'password'])}
-          <h2>New learner · 12+ character password</h2>
+          <h2>{msg('New learner · 12+ character password')}</h2>
           {form('register', ['name', 'password'])}
         </>
       ) : (
         <>
-          {data.user.name} <button onClick={() => run('logout')}>Sign out</button>
+          {data.user.name} <button onClick={() => run('logout')}>{msg('Sign out')}</button>
           {data.user.teacher ? form('create', ['title']) : form('join', ['invite'])}
-          {data.rooms.map(({ id: cid, title, invite, expires, members, tasks, admin }) => (
-            <section key={cid}>
-              <h2>{title}</h2>
-              {admin && (
-                <>
-                  {['invite', 'revoke', 'export', 'archive'].map((op) => (
+          {assignment && !data.rooms.some((r) => r.tasks.some((x) => String(x.id) === assignment)) && (
+            <p>{msg('Assignment unavailable. Check membership or sign in again.')}</p>
+          )}
+          {data.rooms
+            .filter((r) => !assignment || r.tasks.some((x) => String(x.id) === assignment))
+            .map(({ id: cid, title, invite, expires, members, tasks, admin }) => (
+              <section key={cid}>
+                <h2>{title}</h2>
+                {admin && (
+                  <>
+                    {['invite', 'revoke', 'export', 'archive'].map((op) => (
+                      <button
+                        key={op}
+                        onClick={() => {
+                          if (op !== 'archive' || confirm('Hide class and keep all records?'))
+                            run(op, { cid })
+                        }}
+                      >
+                        {op}
+                      </button>
+                    ))}
                     <button
-                      key={op}
-                      onClick={() => {
-                        if (op !== 'archive' || confirm('Hide class and keep all records?'))
-                          run(op, { cid })
+                      onClick={() =>
+                        confirm(
+                          'Permanently delete this class, all its assignments and all submissions? User accounts remain.',
+                        ) && run('delete', { cid, confirm: 'DELETE' })
+                      }
+                    >
+                      {msg('Delete class')}
+                    </button>
+                    <p>
+                      {invite} {invite && expires}
+                    </p>
+                    {members.map(({ who }) => (
+                      <p key={who}>
+                        {who}{' '}
+                        <button
+                          onClick={() =>
+                            confirm('Remove access and keep work?') && run('remove', { cid, who })
+                          }
+                        >
+                          {msg('Remove')}
+                        </button>
+                      </p>
+                    ))}
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault()
+                        const f = e.target.elements
+                        run('assign', {
+                          cid,
+                          lesson: f.lesson.value,
+                          due: new Date(f.due.value).toISOString(),
+                          maximum: +f.maximum.value,
+                          release: f.release.value,
+                          variant: f.variant.value,
+                          language: f.language.value,
+                          hints: f.hints.checked,
+                        })
                       }}
                     >
-                      {op}
-                    </button>
-                  ))}
-                  <button
-                    onClick={() =>
-                      confirm(
-                        'Permanently delete this class, all its assignments and all submissions? User accounts remain.',
-                      ) && run('delete', { cid, confirm: 'DELETE' })
-                    }
-                  >
-                    Delete class
-                  </button>
-                  <p>
-                    {invite} {invite && expires}
-                  </p>
-                  {members.map(({ who }) => (
-                    <p key={who}>
-                      {who}{' '}
-                      <button
-                        onClick={() =>
-                          confirm('Remove access and keep work?') && run('remove', { cid, who })
-                        }
-                      >
-                        Remove
-                      </button>
-                    </p>
-                  ))}
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault()
-                      const f = e.target.elements
-                      run('assign', {
-                        cid,
-                        lesson: f.lesson.value,
-                        due: new Date(f.due.value).toISOString(),
-                        maximum: +f.maximum.value,
-                        release: f.release.value,
-                      })
-                    }}
-                  >
-                    <select name="lesson" aria-label="Lesson">
-                      {['transfers', 'inventory', 'delivery', 'sqlite-wal'].map((k) => (
-                        <option key={k}>{k}</option>
+                      <select name="lesson" aria-label={msg('Lesson')}>
+                        {['transfers', 'inventory', 'delivery', 'sqlite-wal', 'last-ticket'].map((k) => (
+                          <option key={k}>{k}</option>
+                        ))}
+                      </select>
+                      <label>
+                        {msg('Due locally')} <input name="due" type="datetime-local" required />
+                      </label>
+                      <label>
+                        {msg('Attempts')}{' '}
+                        <input name="maximum" type="number" min="1" max="10" defaultValue="2" required />
+                      </label>
+                      <select name="release" aria-label={msg('Release scores')}>
+                        <option value="immediate">{msg('Immediate results')}</option>
+                        <option value="manual">{msg('After teacher release')}</option>
+                      </select>
+                      <select name="variant" aria-label={msg('Variation')}>
+                        <option value="k4">{msg('Initial case')}</option>
+                        <option value="m7">{msg('Transfer case')}</option>
+                      </select>
+                      <select name="language" aria-label={msg('Default language')}>
+                        <option value="en">{msg('English')}</option>
+                        <option value="hi">हिन्दी</option>
+                      </select>
+                      <label>
+                        <input type="checkbox" name="hints" />
+                        {msg('Allow hints')}
+                      </label>
+                      <button>{msg('Assign v1')}</button>
+                    </form>
+                  </>
+                )}
+                {tasks
+                  .filter((x) => !assignment || String(x.id) === assignment)
+                  .map((task) => (
+                    <article key={task.id}>
+                      <h2>
+                        <a href={'/assignment/' + task.id}>
+                          {task.lesson} · #{task.id}
+                        </a>
+                      </h2>
+                      {admin && !task.released && (
+                        <button onClick={() => run('release', { cid, task: task.id })}>
+                          {msg('Release results')}
+                        </button>
+                      )}
+                      {msg('Due')} {formatDate(task.due)} · {task.maximum} {msg('attempts')}
+                      {admin && (
+                        <p>
+                          {msg('Submitted')}{' '}
+                          {new Set(task.work.filter((w) => w.id).map((w) => w.who)).size} /{' '}
+                          {new Set(task.work.map((w) => w.who)).size}
+                        </p>
+                      )}
+                      {admin && <Review task={task} tasks={tasks} />}
+                      {task.work.map((w) => (
+                        <div key={w.id || w.who}>
+                          {w.who} ·{' '}
+                          {w.id
+                            ? !admin && !task.released
+                              ? 'Receipt #' + w.id + ' · Awaiting release'
+                              : '#' +
+                                w.id +
+                                ' · ' +
+                                w.score +
+                                '/10 ' +
+                                (w.mastery ? 'Mastered' : 'Review')
+                            : 'Missing'}{' '}
+                          {w.feedback}
+                          {admin && w.id && form('feedback', ['feedback'], { cid, attempt: w.id })}
+                        </div>
                       ))}
-                    </select>
-                    <label>
-                      Due locally <input name="due" type="datetime-local" required />
-                    </label>
-                    <label>
-                      Attempts{' '}
-                      <input name="maximum" type="number" min="1" max="10" defaultValue="2" required />
-                    </label>
-                    <select name="release" aria-label="Release scores">
-                      <option value="immediate">Immediate results</option>
-                      <option value="manual">After teacher release</option>
-                    </select>
-                    <button>Assign v1</button>
-                  </form>
-                </>
-              )}
-              {tasks.map((task) => (
-                <article key={task.id}>
-                  <h2>
-                    {task.lesson} · #{task.id}
-                  </h2>
-                  {admin && !task.released && (
-                    <button onClick={() => run('release', { cid, task: task.id })}>
-                      Release results
-                    </button>
-                  )}
-                  Due {task.due} · {task.maximum} attempts
-                  {admin && (
-                    <p>
-                      Submitted {new Set(task.work.filter((w) => w.id).map((w) => w.who)).size} /{' '}
-                      {new Set(task.work.map((w) => w.who)).size}
-                    </p>
-                  )}
-                  {admin && <Review task={task} />}
-                  {task.work.map((w) => (
-                    <div key={w.id || w.who}>
-                      {w.who} ·{' '}
-                      {w.id
-                        ? !admin && !task.released
-                          ? 'Receipt #' + w.id + ' · Awaiting release'
-                          : '#' + w.id + ' · ' + w.score + '/10 ' + (w.mastery ? 'Mastered' : 'Review')
-                        : 'Missing'}{' '}
-                      {w.feedback}
-                      {admin && w.id && form('feedback', ['feedback'], { cid, attempt: w.id })}
-                    </div>
+                      {!admin && task.work.filter((w) => w.id).length < task.maximum && (
+                        <Attempt hi={hi} run={run} task={task} key={task.work.at(-1)?.id} />
+                      )}
+                    </article>
                   ))}
-                  {!admin && task.work.filter((w) => w.id).length < task.maximum && (
-                    <Attempt hi={hi} run={run} task={task} key={task.work.at(-1)?.id} />
-                  )}
-                </article>
-              ))}
-            </section>
-          ))}
+              </section>
+            ))}
         </>
       )}
     </>
   )
 }
 
-function Review({ task }) {
+function Review({ task, tasks }) {
   const { prediction, total, transfer, mastery, mistake } = task.review
-  if (!total) return <p>No attempts yet</p>
-  const [run, step] = { transfers: [8, 3], delivery: [0, 2], inventory: [4, 2], 'sqlite-wal': [0, 2] }[
-    task.lesson
-  ]
+  if (!total) return <p>{msg('No attempts yet')}</p>
+  const prior = tasks
+    .filter((x) => x.id < task.id && x.lesson === task.lesson && x.variant !== task.variant)
+    .at(-1)
+  const first = (rows) =>
+    new Map(
+      [...rows]
+        .reverse()
+        .filter((x) => x.id)
+        .map((x) => [x.who, x.score]),
+    )
+  const before = first(prior?.work || []),
+    after = first(task.work)
+  const matched = [...before.keys()].filter((x) => after.has(x))
+  const mean = (m) => (matched.reduce((v, k) => v + m.get(k), 0) / matched.length).toFixed(1)
+  const index = mistake[0]?.[0] || 0
+  const [run, step] = (task.variant === 'm7'
+    ? {
+        transfers: index >= 7 ? [0, 4] : [2, 3],
+        inventory: index >= 7 ? [5, 3] : index >= 4 ? [13, 4] : [12, 4],
+        delivery: index >= 7 ? [3, 3] : [8, 4],
+        'sqlite-wal': index >= 7 ? [1, 3] : [2, 2],
+      }
+    : {
+        transfers: [8, index === 0 ? 3 : index < 4 ? 4 : 8],
+        delivery: index >= 7 ? [6, 3] : [0, 2],
+        inventory: index >= 7 ? [9, 3] : [14, 2],
+        'sqlite-wal': index >= 7 ? [2, 2] : [0, 2],
+      })[task.lesson] || [0, 0]
+  const target =
+    task.lesson === 'last-ticket'
+      ? '/lab/last-ticket/v1?order=ABAB&mode=plain&step=4'
+      : '/lab/' + task.lesson + '/v1?run=' + run + '&step=' + step
   return (
     <>
       <p>
-        First prediction {prediction}/{total} · First transfer {transfer}/{total} · Mastered {mastery}/
-        {total}
+        {msg('First prediction')} {prediction}/{task.review.independent} {msg('· Hints')}{' '}
+        {task.review.hinted}/{total} {msg('· First transfer')} {transfer}/{total} {msg('· Mastered')}{' '}
+        {mastery}/{total}
       </p>
+      {prior && (
+        <p>
+          {msg('Matched learners')} {matched.length}{' '}
+          {matched.length > 0 && (
+            <>
+              {msg('· First scores')} {mean(before)} → {mean(after)} / 10
+            </>
+          )}
+        </p>
+      )}
       {mistake.length > 0 && (
-        <a href={'/lab/' + task.lesson + '/v1?run=' + run + '&step=' + step}>
-          Review evidence · most missed question {mistake[0][0] + 1} ({mistake[0][1]}/{total})
+        <a href={target}>
+          {msg('Review evidence · most missed question')} {mistake[0][0] + 1} ({mistake[0][1]}/{total})
         </a>
       )}
     </>

@@ -1,3 +1,4 @@
+import { msg } from './locale.js'
 import { useState } from 'react'
 export function Replay({ id, run, n, keys, data, restore }) {
   const [message, set] = useState('')
@@ -22,15 +23,15 @@ export function Replay({ id, run, n, keys, data, restore }) {
   }
   return (
     <details>
-      <summary>Replay file</summary>
+      <summary>{msg('Replay file')}</summary>
       <a
         href={'data:application/json;charset=utf-8,' + encodeURIComponent(encode(run, n))}
         download={id + '-v1.json'}
       >
-        Download {source} replay
+        {msg('Download')} {source} {msg('replay')}
       </a>
       <label>
-        Open replay <input type="file" accept=".json" onChange={load} />
+        {msg('Open replay')} <input type="file" accept=".json" onChange={load} />
       </label>
       <p role="status">{message}</p>
     </details>
@@ -43,7 +44,7 @@ export function Projection({ catalog }) {
   return (
     <section className="projection">
       <select
-        aria-label="Project lesson"
+        aria-label={msg('Project lesson')}
         value={key}
         onChange={(e) => {
           choose(e.target.value)
@@ -61,10 +62,10 @@ export function Projection({ catalog }) {
         ))}
       </ol>
       <button disabled={count === 9} onClick={() => reveal(count + 1)}>
-        Reveal next question
+        {msg('Reveal next question')}
       </button>
-      <button onClick={() => reveal(0)}>Reset</button>
-      <button onClick={() => window.print()}>Print questions</button>
+      <button onClick={() => reveal(0)}>{msg('Reset')}</button>
+      <button onClick={() => window.print()}>{msg('Print questions')}</button>
       <ol className="printOnly">
         {q.slice(1).map((x) => (
           <li key={x}>{x}</li>
