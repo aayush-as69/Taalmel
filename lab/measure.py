@@ -1,3 +1,4 @@
+from banking import verify_ledger, retry_victim
 import os, sys, json, tempfile, sqlite3, time, uuid
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack, closing
@@ -28,14 +29,15 @@ def bank(x, y, p, q, mode):
         "create table ledger(tx text primary key, attempt int, debit int, credit int, paise int)",
     )
 
+    execute(
+        2,
+        "create table postings(tx text references ledger, attempt int, account int references accounts, paise int, primary key(tx,account))",
+    )
+
     def snapshot():
         rows = execute(2, "select * from ledger order by tx")
         b = execute(2, "select * from accounts order by id")
-        delta = 0
-        for t, n, d, c, v in rows:
-            assert (d, c, v) == ((x, y, 30000) if t == "A" else (y, x, 20000))
-            delta += v if t == "B" else -v
-        assert b == [(x, 100000 + delta), (y, 70000 - delta)]
+        verify_ledger(x, y, b, rows, execute(2, "select * from postings"))
         return (
             " · ".join(f"{k}  ₹{v//100}" for k, v in b)
             + " | "
@@ -65,6 +67,10 @@ def bank(x, y, p, q, mode):
     def commit(i, n=1):
         d, c, v = (x, y, 30000) if not i else (y, x, 20000)
         execute(i, f"insert into ledger values ('{actor[i]}',{n},{d},{c},{v})")
+        db[i].execute(
+            "insert into postings values (%s,%s,%s,%s),(%s,%s,%s,%s)",
+            (actor[i], n, d, -v, actor[i], n, c, v),
+        )
         execute(i, f"update accounts set balance=balance-{v} where id={d}")
         execute(i, f"update accounts set balance=balance+{v} where id={c}")
         execute(i, "commit")
@@ -134,9 +140,15 @@ def bank(x, y, p, q, mode):
                 execute(i, "rollback")
         emit(f"{actor[victim]}.1 aborted · locks released", "40P01 · ROLLBACK")
         commit(1 - victim)
-        begin(victim, 2)
-        lock(victim, other(victim))
-        commit(victim, 2)
+
+        def retry(n):
+            begin(victim, n)
+            lock(victim, other(victim))
+            commit(victim, n)
+
+        retry_victim(
+            retry, lambda: execute(victim, "rollback"), psycopg.errors.DeadlockDetected
+        )
     assert len(execute(2, "select * from ledger")) == 2
     # Exercise rejected transactions after recording, never publish them as frames.
     original = snapshot()
