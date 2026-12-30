@@ -1,0 +1,212 @@
+Taalmel v1 • Local release verification
+Selected command output from the clean source extraction. Environment warnings and absolute paths omitted.
+
+INSTALL
+
+added 363 packages in 10s
+
+LINT
+
+> taalmel@1.0.0 lint
+> eslint . --max-warnings 0
+Exit 0
+
+FORMAT
+
+> taalmel@1.0.0 format:check
+> prettier . --check
+Checking formatting...
+All matched files use Prettier code style!
+
+TRACES
+
+> taalmel@1.0.0 check:traces
+> node scripts/check-traces.mjs
+Verified last-ticket-v1 on PostgreSQL 16.2 / Read Committed
+18 recordings, 72 frames, 90 selectable states.
+plain 4 oversold orders out of 6 ABAB ABBA BAAB BABA
+lock 0 oversold orders out of 6
+guard 0 oversold orders out of 6
+
+UNIT
+
+> taalmel@1.0.0 test
+> node --test "tests/unit/*.test.js" && vitest run
+✔ six possible orders connected by exactly six undirected adjacent swaps (3.907648ms)
+✔ invalid swaps and same-buyer edits cannot change the order (0.277347ms)
+✔ BFS finds the shortest change in both directions and recognizes a zero-distance failure (1.103297ms)
+✔ search explores every safe order once and distinguishes exhausted and capped results (4.372235ms)
+✔ search reads committed state, ignores stale flags, and breaks shortest-path ties left to right (0.508979ms)
+✔ valid paths, omitted defaults and waiting turn in the documented deep link (1.29234ms)
+✔ malformed links discard all fields and explain the recovery (1.834491ms)
+✔ all 90 selectable snapshots survive both URL and JSON round trips (30.873682ms)
+✔ exports reject invalid state and imports cannot corrupt the recording (1.156647ms)
+✔ first visit is paused and predictions are optional, private and reversible (1.846725ms)
+✔ a four-turn playback stops at completion and replays from a clean cursor (0.346326ms)
+✔ obsolete timers cannot advance a paused, resumed, edited, restored or reset run (0.843523ms)
+✔ every order edit preserves only the visible shared prefix (1.738052ms)
+✔ switching strategy cancels the timer, clears the guess and preserves the cursor (0.302835ms)
+✔ matrix selection and history restore open the precise turn in a paused state (3.308981ms)
+✔ seeking clamps to the recording and starting over clears the entire attempt (0.292104ms)
+✔ validate and index every order and strategy, independent of source ordering (9.605255ms)
+✔ plain AABB exposes five reversible cursor states (1.524913ms)
+✔ lock AABB exposes five reversible cursor states (0.474945ms)
+✔ guard AABB exposes five reversible cursor states (0.501535ms)
+✔ plain ABAB exposes five reversible cursor states (0.463074ms)
+✔ lock ABAB exposes five reversible cursor states (0.521623ms)
+✔ guard ABAB exposes five reversible cursor states (0.443717ms)
+✔ plain ABBA exposes five reversible cursor states (0.510933ms)
+✔ lock ABBA exposes five reversible cursor states (0.542863ms)
+✔ guard ABBA exposes five reversible cursor states (2.673827ms)
+✔ plain BAAB exposes five reversible cursor states (0.47151ms)
+✔ lock BAAB exposes five reversible cursor states (0.529026ms)
+✔ guard BAAB exposes five reversible cursor states (0.780105ms)
+✔ plain BABA exposes five reversible cursor states (0.271817ms)
+✔ lock BABA exposes five reversible cursor states (0.362056ms)
+✔ guard BABA exposes five reversible cursor states (0.427427ms)
+✔ plain BBAA exposes five reversible cursor states (0.292395ms)
+✔ lock BBAA exposes five reversible cursor states (0.364029ms)
+✔ guard BBAA exposes five reversible cursor states (0.354871ms)
+✔ ABBA queue drains in order after the lock holder commits (0.324795ms)
+✔ every identical order prefix within the same mode has the same observed history (0.947547ms)
+✔ branching from a prior checkout discards receipts that have no shared history (0.358509ms)
+✔ comparison uses events and committed state, bounded by the visible prefix (1.000215ms)
+✔ selectors recompute conservation and reject invalid cursors (0.476939ms)
+✔ cached frames resist accidental mutation in both input and output (1.732551ms)
+✔ syntax and duplicate object keys fail before rendering (8.240289ms)
+✔ unknown versions, wrong metadata and incomplete or duplicate combinations fail (2.825149ms)
+✔ invalid actor, event, observer, receipt and final state data are rejected (20.087254ms)
+✔ every frame requires its recorded event and its committed snapshot (99.269961ms)
+ℹ tests 45
+ℹ suites 0
+ℹ pass 45
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 472.556462
+Test Files  1 passed (1)
+Tests  5 passed (5)
+Duration  6.72s (transform 352ms, setup 0ms, import 961ms, tests 4.51s, environment 915ms)
+
+BUILD
+
+> taalmel@1.0.0 build
+> npm run check:traces && vite build && node scripts/portable.mjs
+> taalmel@1.0.0 check:traces
+> node scripts/check-traces.mjs
+Verified last-ticket-v1 on PostgreSQL 16.2 / Read Committed
+18 recordings, 72 frames, 90 selectable states.
+plain 4 oversold orders out of 6 ABAB ABBA BAAB BABA
+lock 0 oversold orders out of 6
+guard 0 oversold orders out of 6
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 1759 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                          0.77 kB │ gzip:  0.45 kB
+dist/assets/ibm-plex-mono-latin-500-normal-DCk7SIos.woff2               14.90 kB
+dist/assets/manrope-latin-wght-normal-B6Sd7_ZV.woff2                    24.53 kB
+dist/assets/inter-latin-wght-normal-B-_oQOMI.woff2                      48.37 kB
+dist/assets/noto-sans-devanagari-devanagari-600-normal-EPezCIjm.woff2   53.30 kB
+dist/assets/index-D1xI6E6u.css                                          26.30 kB │ gzip:  7.04 kB
+dist/assets/index-BnAT7-kN.js                                          270.22 kB │ gzip: 85.90 kB
+✓ built in 4.28s
+Offline player written to portable/Taalmel.html
+
+BROWSER
+
+> taalmel@1.0.0 test:e2e
+> playwright test
+Running 19 tests using 2 workers
+✓   2 tests/browser/render.spec.js:67:3 › production render, responsive layout and reduced motion at 320 px (3.2s)
+✓   3 tests/browser/render.spec.js:67:3 › production render, responsive layout and reduced motion at 390 px (6.3s)
+✓   1 tests/browser/lesson.spec.js:20:1 › normal checkout, one swap, oversale and repairs on a touch phone (16.2s)
+✓   4 tests/browser/render.spec.js:67:3 › production render, responsive layout and reduced motion at 768 px (7.5s)
+✓   5 tests/browser/lesson.spec.js:73:1 › keyboard only, skip link, disabled reasoning, swap, skip prediction and playback (4.7s)
+✓   7 tests/browser/lesson.spec.js:111:1 › manual builder cancels cleanly, requires two of each, and commits with only the common prefix (5.0s)
+✓   6 tests/browser/render.spec.js:67:3 › production render, responsive layout and reduced motion at 1440 px (10.0s)
+✓   8 tests/browser/lesson.spec.js:150:1 › the ABBA request queue, release order, cached values and guarded miss are inspectable (2.6s)
+✓   9 tests/browser/render.spec.js:116:1 › 200% equivalent reflow in a 1440 by 1080 display (3.0s)
+✓  10 tests/browser/lesson.spec.js:180:1 › rapid controls, pause, resume, strategy changes and browser history invalidate timers (3.8s)
+✓  12 tests/browser/lesson.spec.js:223:1 › graph hints and apply, completed search, matrix and transfer exercise (5.2s)
+✓  13 tests/browser/lesson.spec.js:264:1 › unavailable versions and malformed or repeated fields recover visibly (2.5s)
+✓  11 tests/browser/render.spec.js:130:3 › automated WCAG 2 A and AA checks in light appearance (11.0s)
+✓  14 tests/browser/lesson.spec.js:280:1 › missing or corrupted data has no fabricated outcomes and retry reloads the requested frame (3.2s)
+✓  16 tests/browser/lesson.spec.js:300:1 › a precise link opens in a new context, denied clipboard selects text, and the downloaded run round-trips (2.9s)
+✓  17 tests/browser/lesson.spec.js:343:1 › copied URLs exclude predictions and other private state (1.2s)
+✓  18 tests/browser/lesson.spec.js:355:1 › standalone HTML works without HTTP access, including offline navigation and sharing (1.3s)
+✓  15 tests/browser/render.spec.js:130:3 › automated WCAG 2 A and AA checks in dark appearance (9.9s)
+✓  19 tests/browser/lesson.spec.js:377:1 › every one of the 90 browser frames shows only the recorded prefix (16.6s)
+19 passed (1.1m)
+
+DATABASE
+
+PASS  PostgreSQL 16.2 recording / 18 combinations / 72 frames / 54 distinct nonempty prefixes by strategy
+Oversold orders  plain 4/6 | lock 0/6 | guard 0/6
+This checks recorded data only. Run the database experiment separately to reproduce it.
+Recorded on PostgreSQL 16.2 at Read Committed
+ABBA / plain
+1. A check   A read 1 remaining
+Stock 1  /  receipts none
+2. B check   B read 1 remaining
+Stock 1  /  receipts none
+3. B finish  B booking committed
+Stock 0  /  receipts B
+4. A finish  A booking committed
+Stock 0  /  receipts A, B
+2 booked, 0 left. Inventory oversold.
+ABBA / lock
+1. A check   A read 1 remaining
+Stock 1  /  receipts none
+2. B check   B waiting for A to release the row
+Stock 1  /  receipts none
+3. B finish  B finish queued by the runner
+Stock 1  /  receipts none
+4. A finish  A booking committed | B read resumed with 0 remaining | B no stock at check, no booking
+Stock 0  /  receipts A
+1 booked, 0 left. Inventory conserved.
+ABBA / guard
+1. A check   A read 1 remaining
+Stock 1  /  receipts none
+2. B check   B read 1 remaining
+Stock 1  /  receipts none
+3. B finish  B booking committed
+Stock 0  /  receipts B
+4. A finish  A update returned no row, no booking
+Stock 0  /  receipts B
+1 booked, 0 left. Inventory conserved.
+test_boolean_does_not_count_as_stock (test_recording.RecordingTests.test_boolean_does_not_count_as_stock) ... ok
+test_complete_browser_fixture (test_recording.RecordingTests.test_complete_browser_fixture) ... ok
+test_duplicate_case (test_recording.RecordingTests.test_duplicate_case) ... ok
+test_false_success_for_broken_checkout (test_recording.RecordingTests.test_false_success_for_broken_checkout) ... ok
+test_illegal_order (test_recording.RecordingTests.test_illegal_order) ... ok
+test_invalid_metadata (test_recording.RecordingTests.test_invalid_metadata) ... ok
+test_invalid_request (test_recording.RecordingTests.test_invalid_request) ... ok
+test_malformed_or_duplicated_json_keys (test_recording.RecordingTests.test_malformed_or_duplicated_json_keys) ... ok
+test_missing_case (test_recording.RecordingTests.test_missing_case) ... ok
+test_patch_version_change_is_visible_and_reference_is_pinned (test_recording.RecordingTests.test_patch_version_change_is_visible_and_reference_is_pinned) ... ok
+test_reordered_complete_cases_are_valid (test_recording.RecordingTests.test_reordered_complete_cases_are_valid) ... ok
+test_replay_all_orders_and_strategies_without_driver (test_recording.RecordingTests.test_replay_all_orders_and_strategies_without_driver) ... ok
+test_replay_rejects_corrupt_recording_without_issuing_receipts (test_recording.RecordingTests.test_replay_rejects_corrupt_recording_without_issuing_receipts) ... ok
+test_stock_unchanged_but_receipt_disappears (test_recording.RecordingTests.test_stock_unchanged_but_receipt_disappears) ... ok
+test_three_effects_on_release_are_ordered (test_recording.RecordingTests.test_three_effects_on_release_are_ordered) ... ok
+test_unknown_event (test_recording.RecordingTests.test_unknown_event) ... ok
+test_wrong_winner (test_recording.RecordingTests.test_wrong_winner) ... ok
+----------------------------------------------------------------------
+Ran 17 tests in 1.153s
+OK
+> taalmel@1.0.0 verify:db
+PASS  PostgreSQL 16.2 / Read Committed / psycopg 3.3.11
+PASS  18 cases x 3 repetitions / 54 database runs
+PASS  72 normalized frames match the PostgreSQL 16.2 reference
+plain   4/6 orders oversold  ABAB ABBA BAAB BABA
+lock    0/6 orders oversold
+guard   0/6 orders oversold
+PASS  Normal run left no test schema
+PASS  Handled database error during lock wait left no test schema or partial recording
+Temporary schemas left in this clean database    0
+PASS  PostgreSQL 16.2 recording / 18 combinations / 72 frames / 54 distinct nonempty prefixes by strategy
+Oversold orders  plain 4/6 | lock 0/6 | guard 0/6
+This checks recorded data only. Run the database experiment separately to reproduce it.

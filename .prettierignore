@@ -1,0 +1,12 @@
+node_modules
+dist
+portable
+test-results
+playwright-report
+coverage
+public/traces
+.venv
+**/__pycache__
+
+
+fresh-run.json

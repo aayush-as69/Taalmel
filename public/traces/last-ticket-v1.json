@@ -1,0 +1,1290 @@
+{
+  "case": "last-ticket-v1",
+  "postgres": "16.2",
+  "isolation": "Read Committed",
+  "repetitions": 3,
+  "runs": [
+    {
+      "strategy": "plain",
+      "order": "AABB",
+      "frames": [
+        {
+          "requested": [
+            "A",
+            "check"
+          ],
+          "events": [
+            [
+              "A",
+              "read",
+              1
+            ]
+          ],
+          "remaining": 1,
+          "confirmed": []
+        },
+        {
+          "requested": [
+            "A",
+            "finish"
+          ],
+          "events": [
+            [
+              "A",
+              "booked"
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "A"
+          ]
+        },
+        {
+          "requested": [
+            "B",
+            "check"
+          ],
+          "events": [
+            [
+              "B",
+              "read",
+              0
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "A"
+          ]
+        },
+        {
+          "requested": [
+            "B",
+            "finish"
+          ],
+          "events": [
+            [
+              "B",
+              "sold_out"
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "A"
+          ]
+        }
+      ],
+      "conserved": true
+    },
+    {
+      "strategy": "plain",
+      "order": "ABAB",
+      "frames": [
+        {
+          "requested": [
+            "A",
+            "check"
+          ],
+          "events": [
+            [
+              "A",
+              "read",
+              1
+            ]
+          ],
+          "remaining": 1,
+          "confirmed": []
+        },
+        {
+          "requested": [
+            "B",
+            "check"
+          ],
+          "events": [
+            [
+              "B",
+              "read",
+              1
+            ]
+          ],
+          "remaining": 1,
+          "confirmed": []
+        },
+        {
+          "requested": [
+            "A",
+            "finish"
+          ],
+          "events": [
+            [
+              "A",
+              "booked"
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "A"
+          ]
+        },
+        {
+          "requested": [
+            "B",
+            "finish"
+          ],
+          "events": [
+            [
+              "B",
+              "booked"
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "A",
+            "B"
+          ]
+        }
+      ],
+      "conserved": false
+    },
+    {
+      "strategy": "plain",
+      "order": "ABBA",
+      "frames": [
+        {
+          "requested": [
+            "A",
+            "check"
+          ],
+          "events": [
+            [
+              "A",
+              "read",
+              1
+            ]
+          ],
+          "remaining": 1,
+          "confirmed": []
+        },
+        {
+          "requested": [
+            "B",
+            "check"
+          ],
+          "events": [
+            [
+              "B",
+              "read",
+              1
+            ]
+          ],
+          "remaining": 1,
+          "confirmed": []
+        },
+        {
+          "requested": [
+            "B",
+            "finish"
+          ],
+          "events": [
+            [
+              "B",
+              "booked"
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "B"
+          ]
+        },
+        {
+          "requested": [
+            "A",
+            "finish"
+          ],
+          "events": [
+            [
+              "A",
+              "booked"
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "A",
+            "B"
+          ]
+        }
+      ],
+      "conserved": false
+    },
+    {
+      "strategy": "plain",
+      "order": "BAAB",
+      "frames": [
+        {
+          "requested": [
+            "B",
+            "check"
+          ],
+          "events": [
+            [
+              "B",
+              "read",
+              1
+            ]
+          ],
+          "remaining": 1,
+          "confirmed": []
+        },
+        {
+          "requested": [
+            "A",
+            "check"
+          ],
+          "events": [
+            [
+              "A",
+              "read",
+              1
+            ]
+          ],
+          "remaining": 1,
+          "confirmed": []
+        },
+        {
+          "requested": [
+            "A",
+            "finish"
+          ],
+          "events": [
+            [
+              "A",
+              "booked"
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "A"
+          ]
+        },
+        {
+          "requested": [
+            "B",
+            "finish"
+          ],
+          "events": [
+            [
+              "B",
+              "booked"
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "A",
+            "B"
+          ]
+        }
+      ],
+      "conserved": false
+    },
+    {
+      "strategy": "plain",
+      "order": "BABA",
+      "frames": [
+        {
+          "requested": [
+            "B",
+            "check"
+          ],
+          "events": [
+            [
+              "B",
+              "read",
+              1
+            ]
+          ],
+          "remaining": 1,
+          "confirmed": []
+        },
+        {
+          "requested": [
+            "A",
+            "check"
+          ],
+          "events": [
+            [
+              "A",
+              "read",
+              1
+            ]
+          ],
+          "remaining": 1,
+          "confirmed": []
+        },
+        {
+          "requested": [
+            "B",
+            "finish"
+          ],
+          "events": [
+            [
+              "B",
+              "booked"
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "B"
+          ]
+        },
+        {
+          "requested": [
+            "A",
+            "finish"
+          ],
+          "events": [
+            [
+              "A",
+              "booked"
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "A",
+            "B"
+          ]
+        }
+      ],
+      "conserved": false
+    },
+    {
+      "strategy": "plain",
+      "order": "BBAA",
+      "frames": [
+        {
+          "requested": [
+            "B",
+            "check"
+          ],
+          "events": [
+            [
+              "B",
+              "read",
+              1
+            ]
+          ],
+          "remaining": 1,
+          "confirmed": []
+        },
+        {
+          "requested": [
+            "B",
+            "finish"
+          ],
+          "events": [
+            [
+              "B",
+              "booked"
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "B"
+          ]
+        },
+        {
+          "requested": [
+            "A",
+            "check"
+          ],
+          "events": [
+            [
+              "A",
+              "read",
+              0
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "B"
+          ]
+        },
+        {
+          "requested": [
+            "A",
+            "finish"
+          ],
+          "events": [
+            [
+              "A",
+              "sold_out"
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "B"
+          ]
+        }
+      ],
+      "conserved": true
+    },
+    {
+      "strategy": "lock",
+      "order": "AABB",
+      "frames": [
+        {
+          "requested": [
+            "A",
+            "check"
+          ],
+          "events": [
+            [
+              "A",
+              "read",
+              1
+            ]
+          ],
+          "remaining": 1,
+          "confirmed": []
+        },
+        {
+          "requested": [
+            "A",
+            "finish"
+          ],
+          "events": [
+            [
+              "A",
+              "booked"
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "A"
+          ]
+        },
+        {
+          "requested": [
+            "B",
+            "check"
+          ],
+          "events": [
+            [
+              "B",
+              "read",
+              0
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "A"
+          ]
+        },
+        {
+          "requested": [
+            "B",
+            "finish"
+          ],
+          "events": [
+            [
+              "B",
+              "sold_out"
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "A"
+          ]
+        }
+      ],
+      "conserved": true
+    },
+    {
+      "strategy": "lock",
+      "order": "ABAB",
+      "frames": [
+        {
+          "requested": [
+            "A",
+            "check"
+          ],
+          "events": [
+            [
+              "A",
+              "read",
+              1
+            ]
+          ],
+          "remaining": 1,
+          "confirmed": []
+        },
+        {
+          "requested": [
+            "B",
+            "check"
+          ],
+          "events": [
+            [
+              "B",
+              "wait",
+              "A"
+            ]
+          ],
+          "remaining": 1,
+          "confirmed": []
+        },
+        {
+          "requested": [
+            "A",
+            "finish"
+          ],
+          "events": [
+            [
+              "A",
+              "booked"
+            ],
+            [
+              "B",
+              "resumed",
+              0
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "A"
+          ]
+        },
+        {
+          "requested": [
+            "B",
+            "finish"
+          ],
+          "events": [
+            [
+              "B",
+              "sold_out"
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "A"
+          ]
+        }
+      ],
+      "conserved": true
+    },
+    {
+      "strategy": "lock",
+      "order": "ABBA",
+      "frames": [
+        {
+          "requested": [
+            "A",
+            "check"
+          ],
+          "events": [
+            [
+              "A",
+              "read",
+              1
+            ]
+          ],
+          "remaining": 1,
+          "confirmed": []
+        },
+        {
+          "requested": [
+            "B",
+            "check"
+          ],
+          "events": [
+            [
+              "B",
+              "wait",
+              "A"
+            ]
+          ],
+          "remaining": 1,
+          "confirmed": []
+        },
+        {
+          "requested": [
+            "B",
+            "finish"
+          ],
+          "events": [
+            [
+              "B",
+              "queued"
+            ]
+          ],
+          "remaining": 1,
+          "confirmed": []
+        },
+        {
+          "requested": [
+            "A",
+            "finish"
+          ],
+          "events": [
+            [
+              "A",
+              "booked"
+            ],
+            [
+              "B",
+              "resumed",
+              0
+            ],
+            [
+              "B",
+              "sold_out"
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "A"
+          ]
+        }
+      ],
+      "conserved": true
+    },
+    {
+      "strategy": "lock",
+      "order": "BAAB",
+      "frames": [
+        {
+          "requested": [
+            "B",
+            "check"
+          ],
+          "events": [
+            [
+              "B",
+              "read",
+              1
+            ]
+          ],
+          "remaining": 1,
+          "confirmed": []
+        },
+        {
+          "requested": [
+            "A",
+            "check"
+          ],
+          "events": [
+            [
+              "A",
+              "wait",
+              "B"
+            ]
+          ],
+          "remaining": 1,
+          "confirmed": []
+        },
+        {
+          "requested": [
+            "A",
+            "finish"
+          ],
+          "events": [
+            [
+              "A",
+              "queued"
+            ]
+          ],
+          "remaining": 1,
+          "confirmed": []
+        },
+        {
+          "requested": [
+            "B",
+            "finish"
+          ],
+          "events": [
+            [
+              "B",
+              "booked"
+            ],
+            [
+              "A",
+              "resumed",
+              0
+            ],
+            [
+              "A",
+              "sold_out"
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "B"
+          ]
+        }
+      ],
+      "conserved": true
+    },
+    {
+      "strategy": "lock",
+      "order": "BABA",
+      "frames": [
+        {
+          "requested": [
+            "B",
+            "check"
+          ],
+          "events": [
+            [
+              "B",
+              "read",
+              1
+            ]
+          ],
+          "remaining": 1,
+          "confirmed": []
+        },
+        {
+          "requested": [
+            "A",
+            "check"
+          ],
+          "events": [
+            [
+              "A",
+              "wait",
+              "B"
+            ]
+          ],
+          "remaining": 1,
+          "confirmed": []
+        },
+        {
+          "requested": [
+            "B",
+            "finish"
+          ],
+          "events": [
+            [
+              "B",
+              "booked"
+            ],
+            [
+              "A",
+              "resumed",
+              0
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "B"
+          ]
+        },
+        {
+          "requested": [
+            "A",
+            "finish"
+          ],
+          "events": [
+            [
+              "A",
+              "sold_out"
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "B"
+          ]
+        }
+      ],
+      "conserved": true
+    },
+    {
+      "strategy": "lock",
+      "order": "BBAA",
+      "frames": [
+        {
+          "requested": [
+            "B",
+            "check"
+          ],
+          "events": [
+            [
+              "B",
+              "read",
+              1
+            ]
+          ],
+          "remaining": 1,
+          "confirmed": []
+        },
+        {
+          "requested": [
+            "B",
+            "finish"
+          ],
+          "events": [
+            [
+              "B",
+              "booked"
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "B"
+          ]
+        },
+        {
+          "requested": [
+            "A",
+            "check"
+          ],
+          "events": [
+            [
+              "A",
+              "read",
+              0
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "B"
+          ]
+        },
+        {
+          "requested": [
+            "A",
+            "finish"
+          ],
+          "events": [
+            [
+              "A",
+              "sold_out"
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "B"
+          ]
+        }
+      ],
+      "conserved": true
+    },
+    {
+      "strategy": "guard",
+      "order": "AABB",
+      "frames": [
+        {
+          "requested": [
+            "A",
+            "check"
+          ],
+          "events": [
+            [
+              "A",
+              "read",
+              1
+            ]
+          ],
+          "remaining": 1,
+          "confirmed": []
+        },
+        {
+          "requested": [
+            "A",
+            "finish"
+          ],
+          "events": [
+            [
+              "A",
+              "booked"
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "A"
+          ]
+        },
+        {
+          "requested": [
+            "B",
+            "check"
+          ],
+          "events": [
+            [
+              "B",
+              "read",
+              0
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "A"
+          ]
+        },
+        {
+          "requested": [
+            "B",
+            "finish"
+          ],
+          "events": [
+            [
+              "B",
+              "sold_out"
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "A"
+          ]
+        }
+      ],
+      "conserved": true
+    },
+    {
+      "strategy": "guard",
+      "order": "ABAB",
+      "frames": [
+        {
+          "requested": [
+            "A",
+            "check"
+          ],
+          "events": [
+            [
+              "A",
+              "read",
+              1
+            ]
+          ],
+          "remaining": 1,
+          "confirmed": []
+        },
+        {
+          "requested": [
+            "B",
+            "check"
+          ],
+          "events": [
+            [
+              "B",
+              "read",
+              1
+            ]
+          ],
+          "remaining": 1,
+          "confirmed": []
+        },
+        {
+          "requested": [
+            "A",
+            "finish"
+          ],
+          "events": [
+            [
+              "A",
+              "booked"
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "A"
+          ]
+        },
+        {
+          "requested": [
+            "B",
+            "finish"
+          ],
+          "events": [
+            [
+              "B",
+              "guard_miss"
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "A"
+          ]
+        }
+      ],
+      "conserved": true
+    },
+    {
+      "strategy": "guard",
+      "order": "ABBA",
+      "frames": [
+        {
+          "requested": [
+            "A",
+            "check"
+          ],
+          "events": [
+            [
+              "A",
+              "read",
+              1
+            ]
+          ],
+          "remaining": 1,
+          "confirmed": []
+        },
+        {
+          "requested": [
+            "B",
+            "check"
+          ],
+          "events": [
+            [
+              "B",
+              "read",
+              1
+            ]
+          ],
+          "remaining": 1,
+          "confirmed": []
+        },
+        {
+          "requested": [
+            "B",
+            "finish"
+          ],
+          "events": [
+            [
+              "B",
+              "booked"
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "B"
+          ]
+        },
+        {
+          "requested": [
+            "A",
+            "finish"
+          ],
+          "events": [
+            [
+              "A",
+              "guard_miss"
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "B"
+          ]
+        }
+      ],
+      "conserved": true
+    },
+    {
+      "strategy": "guard",
+      "order": "BAAB",
+      "frames": [
+        {
+          "requested": [
+            "B",
+            "check"
+          ],
+          "events": [
+            [
+              "B",
+              "read",
+              1
+            ]
+          ],
+          "remaining": 1,
+          "confirmed": []
+        },
+        {
+          "requested": [
+            "A",
+            "check"
+          ],
+          "events": [
+            [
+              "A",
+              "read",
+              1
+            ]
+          ],
+          "remaining": 1,
+          "confirmed": []
+        },
+        {
+          "requested": [
+            "A",
+            "finish"
+          ],
+          "events": [
+            [
+              "A",
+              "booked"
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "A"
+          ]
+        },
+        {
+          "requested": [
+            "B",
+            "finish"
+          ],
+          "events": [
+            [
+              "B",
+              "guard_miss"
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "A"
+          ]
+        }
+      ],
+      "conserved": true
+    },
+    {
+      "strategy": "guard",
+      "order": "BABA",
+      "frames": [
+        {
+          "requested": [
+            "B",
+            "check"
+          ],
+          "events": [
+            [
+              "B",
+              "read",
+              1
+            ]
+          ],
+          "remaining": 1,
+          "confirmed": []
+        },
+        {
+          "requested": [
+            "A",
+            "check"
+          ],
+          "events": [
+            [
+              "A",
+              "read",
+              1
+            ]
+          ],
+          "remaining": 1,
+          "confirmed": []
+        },
+        {
+          "requested": [
+            "B",
+            "finish"
+          ],
+          "events": [
+            [
+              "B",
+              "booked"
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "B"
+          ]
+        },
+        {
+          "requested": [
+            "A",
+            "finish"
+          ],
+          "events": [
+            [
+              "A",
+              "guard_miss"
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "B"
+          ]
+        }
+      ],
+      "conserved": true
+    },
+    {
+      "strategy": "guard",
+      "order": "BBAA",
+      "frames": [
+        {
+          "requested": [
+            "B",
+            "check"
+          ],
+          "events": [
+            [
+              "B",
+              "read",
+              1
+            ]
+          ],
+          "remaining": 1,
+          "confirmed": []
+        },
+        {
+          "requested": [
+            "B",
+            "finish"
+          ],
+          "events": [
+            [
+              "B",
+              "booked"
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "B"
+          ]
+        },
+        {
+          "requested": [
+            "A",
+            "check"
+          ],
+          "events": [
+            [
+              "A",
+              "read",
+              0
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "B"
+          ]
+        },
+        {
+          "requested": [
+            "A",
+            "finish"
+          ],
+          "events": [
+            [
+              "A",
+              "sold_out"
+            ]
+          ],
+          "remaining": 0,
+          "confirmed": [
+            "B"
+          ]
+        }
+      ],
+      "conserved": true
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+name: Verify Taalmel
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run check:traces
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - name: Save browser failure traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-diagnostics
+          if-no-files-found: ignore
+          path: test-results/
+          retention-days: 7
+
+  recording:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container: python:3.12-bookworm
+    # The service only joins the ephemeral job network. No host port is exposed.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: interleave_ci
+          POSTGRES_HOST_AUTH_METHOD: trust
+        options: >-
+          --health-cmd "pg_isready -U postgres -d interleave_ci"
+          --health-interval 5s --health-timeout 4s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m pip install --disable-pip-version-check -r lab/requirements.txt
+      - run: python -m unittest discover -s tests/python -v
+      - run: python lab/check_reference.py
+      - name: Verify 54 schedules and cleanup during a blocked read
+        env:
+          INTERLEAVE_TEST_DSN: host=postgres dbname=interleave_ci user=postgres
+        run: python lab/verify_db.py --out fresh-run.json
+      - run: python lab/check_reference.py fresh-run.json
+      - name: Preserve normalized results on a mismatch
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: database-recording
+          if-no-files-found: ignore
+          path: fresh-run.json
+          retention-days: 7
