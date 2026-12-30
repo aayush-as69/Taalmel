@@ -7,10 +7,11 @@ export function browserLocation(state) {
   return location.protocol === 'file:' ? location.pathname + '?' + path.split('?')[1] : path
 }
 
-export default function usePlayer() {
-  const [state, dispatch] = useReducer(reducer, undefined, () =>
-    initialState(parseReplay(location.href)),
-  )
+export default function usePlayer(start) {
+  const [state, dispatch] = useReducer(reducer, start, (entry) => {
+    const initial = initialState(entry?.selection ?? parseReplay(location.href))
+    return entry?.autoplay ? reducer(initial, { type: 'toggle' }) : initial
+  })
   const act = useCallback((type, props = {}) => dispatch({ type, ...props }), [])
   const { playing, generation } = state
   useEffect(() => {

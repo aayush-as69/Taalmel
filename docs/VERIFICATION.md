@@ -4,6 +4,20 @@
 
 The app replays a PostgreSQL recording. Database verification is a separate measurement. The website needs none of the database tools.
 
+## Landing page update
+
+The full suite passed with **93 tests** across Node (45), Vitest (5), Chromium (26) and Python (17). A separate run against PostgreSQL 16.2 repeated all 18 cases three times. All 72 normalized frames matched and the disposable database had no leftover test schemas. The initial release checks below are retained as a baseline.
+
+The [seven additional browser tests](../tests/browser/landing.spec.js) cover the swap, both guided replays, all 18 card results, history, the mobile menu, keyboard focus, the SQL dialog, offline artwork and navigation. Layout checks ran at 11 widths from 320 to 1920 pixels in both themes. Axe checked the home screen and open SQL dialog in both themes. Device sizes were emulated in Chromium.
+
+| Screen              | Desktop                                    | Mobile                                   |
+| ------------------- | ------------------------------------------ | ---------------------------------------- |
+| Landing page        | [1440 px](screenshots/landing-1440.png)    | [390 px](screenshots/landing-390.png)    |
+| Swapped turns       | [1440 px](screenshots/how-1440.png)        | [390 px](screenshots/how-390.png)        |
+| Strategy comparison | [1440 px](screenshots/experiment-1440.png) | [390 px](screenshots/experiment-390.png) |
+
+## Initial release baseline
+
 ## Environment
 
 | Part                         | Version used                                          |
@@ -82,7 +96,7 @@ To regenerate the screenshots after a production build, run `UPDATE_SCREENSHOTS=
 
 ## What remains unverified
 
-- No public deployment, remote GitHub Actions run or participant session took place. The [CI workflow](../.github/workflows/ci.yml) and [blank pilot sheet](PILOT.md) are included.
+- The initial local checks preceded the [GitHub Actions runs](https://github.com/aayush-as69/Taalmel/actions/workflows/ci.yml). Public hosting and participant sessions were outside this run. The [pilot sheet](PILOT.md) remains blank.
 - Device sizes, touch input and zoom reflow were emulated in Chromium. Physical phones, screen readers, other browser engines and a browser's own zoom menu were outside the available run. Automated checks cannot certify full accessibility.
 - Windows and macOS instructions were documented but executed only on Linux. The PostgreSQL server ran directly, so the optional Docker instructions were not exercised.
 - npm reported an ESLint 9 deprecation and an advisory about the esbuild installation script. Installation, linting and production bundling completed. No dependency security audit is claimed.

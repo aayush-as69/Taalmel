@@ -17,12 +17,12 @@ export function Mark() {
   )
 }
 
-export function TicketArt() {
+export function TicketArt({ closeup = false }) {
   const edge =
     'M9 0H180Q189 0 189 9V34a11 11 0 0 0 0 22V81Q189 90 180 90H9Q0 90 0 81V56a11 11 0 0 0 0-22V9Q0 0 9 0'
   const star = 'M0-10Q1-1 10 0Q1 1 0 10Q-1 1-10 0Q-1-1 0-10'
   return (
-    <svg viewBox="0 0 380 158" className="art" aria-hidden="true">
+    <svg viewBox={closeup ? '60 0 260 158' : '0 0 380 158'} className="art" aria-hidden="true">
       <defs>
         <linearGradient id="ink" x2=".9" y2="1">
           <stop stopColor="#5489ff" />
@@ -93,7 +93,7 @@ export function TicketArt() {
             ADMIT ONE
           </text>
           <text x="25" y="72" fontSize="8.8" letterSpacing="1.6">
-            NO. 0001
+            {closeup ? 'SEAT 01' : 'NO. 0001'}
           </text>
           <path d={star} transform="translate(118,21) scale(.65)" />
         </g>

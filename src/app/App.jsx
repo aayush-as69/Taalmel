@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { Database, AlertTriangle, RefreshCw } from 'lucide-react'
 import { parseRecording, getRun, selectFrame, firstDifference } from '../engine/index.js'
 import { Header, Hero } from '../components/Shared.jsx'
@@ -7,10 +7,21 @@ import { Timeline } from '../components/Timeline.jsx'
 import { Ledger, Prediction } from '../components/Ledger.jsx'
 import Inspector, { Difference } from '../components/Inspector.jsx'
 import Explore from '../components/Explore.jsx'
-import usePlayer from './usePlayer.js'
+import Landing from './Landing.jsx'
+import usePlayer, { browserLocation } from './usePlayer.js'
 
-function Lesson({ db }) {
-  const [state, act] = usePlayer()
+function Lesson({ db, start }) {
+  const [state, act] = usePlayer(start)
+  useLayoutEffect(() => {
+    if (!start) return
+    const player = document.getElementById('player')
+    player.focus({ preventScroll: true })
+    if (start.autoplay && window.innerWidth <= 740) {
+      document.querySelector('.timeline').scrollIntoView({ block: 'center' })
+    } else {
+      window.scrollTo(0, 0)
+    }
+  }, [start])
   const { step, order, mode } = state
   const run = getRun(db, mode, order)
   const frame = selectFrame(run, step)
@@ -63,6 +74,48 @@ async function loadData(signal) {
   return parseRecording(await response.text())
 }
 
+// Bare home URLs show the walkthrough. Existing query links (including file:
+// links) and versioned URLs always go through the strict replay parser.
+function isHome() {
+  return (
+    !location.search &&
+    (location.protocol === 'file:' || ['/', '/index.html'].includes(location.pathname))
+  )
+}
+
+function Pages({ db }) {
+  const [home, setHome] = useState(isHome)
+  const [start, setStart] = useState(null)
+  const [demo, setDemo] = useState('AABB')
+  const [order, setOrder] = useState('ABBA')
+
+  useEffect(() => {
+    const restore = () => {
+      setStart(null)
+      setHome(isHome())
+    }
+    window.addEventListener('popstate', restore)
+    return () => window.removeEventListener('popstate', restore)
+  }, [])
+
+  function openLab(order, mode = 'plain', step = 0, autoplay = false) {
+    const selection = { order, mode, step }
+    try {
+      history.pushState(null, '', browserLocation(selection))
+    } catch {
+      // Some standalone file viewers block history changes.
+    }
+    setStart({ selection, autoplay })
+    setHome(false)
+  }
+
+  return home ? (
+    <Landing db={db} openLab={openLab} demo={demo} setDemo={setDemo} order={order} setOrder={setOrder} />
+  ) : (
+    <Lesson db={db} start={start} />
+  )
+}
+
 export default function App() {
   const [db, setDb] = useState(null)
   const [error, setError] = useState(false)
@@ -78,7 +131,7 @@ export default function App() {
       })
     return () => controller.abort()
   }, [attempt])
-  if (db) return <Lesson db={db} />
+  if (db) return <Pages db={db} />
   return (
     <>
       <Header />

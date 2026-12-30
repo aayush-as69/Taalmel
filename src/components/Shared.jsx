@@ -93,8 +93,17 @@ function Share({ state, db, onDismiss }) {
   )
 }
 
-export function Header({ db, state, act }) {
-  const [sharing, setSharing] = useState(false)
+export function Brand({ home }) {
+  return (
+    <a className="brand" href={home ? '#home' : location.protocol === 'file:' ? location.pathname : '/'}>
+      <Mark />
+      Taalmel<span lang="hi">तालमेल</span>
+      <span className="sr"> home</span>
+    </a>
+  )
+}
+
+export function ThemeToggle() {
   const [dark, setDark] = useState(() => {
     try {
       return (
@@ -114,6 +123,19 @@ export function Header({ db, state, act }) {
       /* Storage is optional. */
     }
   }, [dark])
+  return (
+    <button
+      className="icon subtle"
+      aria-label={'Use ' + (dark ? 'light' : 'dark') + ' theme'}
+      onClick={() => setDark(!dark)}
+    >
+      {dark ? <Sun /> : <Moon />}
+    </button>
+  )
+}
+
+export function Header({ db, state, act }) {
+  const [sharing, setSharing] = useState(false)
   useEffect(() => {
     function close() {
       setSharing(false)
@@ -125,10 +147,7 @@ export function Header({ db, state, act }) {
     <>
       <header className="mast">
         <div className="wrap between">
-          <div className="brand">
-            <Mark />
-            Taalmel<span lang="hi">तालमेल</span>
-          </div>
+          <Brand />
           <div className="flex tools">
             {db && (
               <span className="source">
@@ -136,13 +155,7 @@ export function Header({ db, state, act }) {
                 Recorded on PostgreSQL {db.postgres} <span aria-hidden="true">·</span> {db.isolation}
               </span>
             )}
-            <button
-              className="icon subtle"
-              aria-label={'Use ' + (dark ? 'light' : 'dark') + ' theme'}
-              onClick={() => setDark(!dark)}
-            >
-              {dark ? <Sun /> : <Moon />}
-            </button>
+            <ThemeToggle />
             {db && (
               <button
                 className="btn outline"

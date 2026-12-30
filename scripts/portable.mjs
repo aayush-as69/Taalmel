@@ -30,11 +30,11 @@ if (!js || !style) throw Error('Expected one JS and one CSS entry point')
 const inline = async (path, type) =>
   `data:${type};base64,${(await readFile(`dist/${path}`)).toString('base64')}`
 let css = await source(style[1])
-for (const [full, path] of [...css.matchAll(/url\(["']?\/(assets\/[^"')]+\.woff2?)["']?\)/g)]) {
-  css = css.replaceAll(
-    full,
-    `url(${await inline(path, path.endsWith('woff2') ? 'font/woff2' : 'font/woff')})`,
-  )
+const types = { woff: 'font/woff', woff2: 'font/woff2', webp: 'image/webp' }
+for (const [full, path] of [...css.matchAll(/url\(["']?\/(assets\/[^"')]+)["']?\)/g)]) {
+  const type = types[path.split('.').at(-1)]
+  if (!type) throw Error(`Unsupported offline asset ${path}`)
+  css = css.replaceAll(full, `url(${await inline(path, type)})`)
 }
 const recording = (await source('traces/last-ticket-v1.json')).replaceAll('<', '\\u003c')
 const script = (await source(js[1])).replaceAll('</script', '<\\/script')

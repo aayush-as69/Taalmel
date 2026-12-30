@@ -13,9 +13,7 @@ const views = {
 }
 async function load(page, state) {
   const [order, mode, step] = views[state]
-  await page.goto(
-    state === 'opening' ? '/' : `/lab/last-ticket/v1?order=${order}&mode=${mode}&step=${step}`,
-  )
+  await page.goto(`/lab/last-ticket/v1?order=${order}&mode=${mode}&step=${step}`)
   await expect(page.getByRole('combobox')).toHaveValue(order)
   await expect(page.locator('.timeline [role=status]')).toContainText('Turn ' + step + ' of 4')
   await page.evaluate(() => document.fonts.ready)

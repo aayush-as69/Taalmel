@@ -29,6 +29,7 @@ test('normal checkout, one swap, oversale and repairs on a touch phone', async (
   })
   const tap = (name) => button(page, name).tap()
   await page.goto('/')
+  await click(page, 'Play the race')
   await expect(combo(page)).toHaveValue('AABB')
   await ledger(page, 1, '')
   await expect(page.locator('.pending')).toHaveCount(4)
@@ -73,7 +74,7 @@ test('normal checkout, one swap, oversale and repairs on a touch phone', async (
 test('keyboard only, skip link, disabled reasoning, swap, skip prediction and playback', async ({
   page,
 }) => {
-  await page.goto('/')
+  await visit(page)
   await expect(combo(page)).toBeVisible()
   const tab = async (control) => {
     for (let i = 0; i < 30; i++) {
@@ -343,6 +344,7 @@ test('a precise link opens in a new context, denied clipboard selects text, and 
 test('copied URLs exclude predictions and other private state', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/')
+  await click(page, 'Play the race')
   await click(page, 'Two')
   await click(page, 'Share replay')
   await click(page, 'Copy replay link')

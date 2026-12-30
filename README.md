@@ -20,10 +20,13 @@
   <a href="#verification">Verification</a>
 </p>
 
-![The last ticket puzzle with a four-turn timeline, a prediction and a ticket ledger](docs/screenshots/opening-1440.png)
+![Taalmel’s landing page with one ticket, two confirmed receipts and a four-turn puzzle](docs/screenshots/landing-1440.png)
 
 <p align="center">
-  <a href="docs/screenshots/opening-390.png">Mobile view</a> &nbsp;·&nbsp;
+  <a href="docs/screenshots/landing-390.png">Mobile view</a> &nbsp;·&nbsp;
+  <a href="docs/screenshots/how-1440.png">Walkthrough</a> &nbsp;·&nbsp;
+  <a href="docs/screenshots/experiment-1440.png">Experiment</a> &nbsp;·&nbsp;
+  <a href="docs/screenshots/opening-1440.png">Lab</a> &nbsp;·&nbsp;
   <a href="docs/screenshots/oversold-1440.png">Two receipts</a> &nbsp;·&nbsp;
   <a href="docs/screenshots/waiting-1440.png">Blocked transaction</a> &nbsp;·&nbsp;
   <a href="docs/screenshots/explore-1440.png">SQL and event log</a>
@@ -40,7 +43,9 @@ npm ci
 npm run dev
 ```
 
-Open [the puzzle](http://localhost:5173) or jump to [the moment B gets blocked](http://localhost:5173/lab/last-ticket/v1?order=ABAB&mode=lock&step=2) on Vite’s default port. If the port is busy, use the address Vite prints.
+Open [Taalmel](http://localhost:5173) and choose **Play the race** to make a prediction or **Watch replay** to see both buyers check out. **How it works** lets you swap the middle turns. In **Experiment**, choose any of six orders, inspect the SQL or open a strategy card to see its final turn in the lab.
+
+Jump straight to [the moment B gets blocked](http://localhost:5173/lab/last-ticket/v1?order=ABAB&mode=lock&step=2) on Vite’s default port. If the port is busy, use the address Vite prints.
 
 **Want to play offline?** Run `npm run build` and open `portable/Taalmel.html` in a browser. The file includes the app, fonts and all 18 runs.
 
@@ -122,7 +127,7 @@ Publish only `dist/` at the origin root. The build includes a directory index fo
 
 ## Verification
 
-The [local verification report](docs/VERIFICATION.md) covers **86 automated tests**, browser layouts from 320 to 1440 pixels, keyboard navigation and offline playback. [GitHub Actions](.github/workflows/ci.yml) runs the browser and PostgreSQL checks separately on pushes and pull requests.
+The [local verification report](docs/VERIFICATION.md) covers **93 automated tests**, browser layouts from 320 to 1920 pixels, keyboard navigation and offline playback. [GitHub Actions](.github/workflows/ci.yml) runs the browser and PostgreSQL checks separately on pushes and pull requests.
 
 <details>
 <summary><strong>Run the JavaScript and browser checks</strong></summary>
