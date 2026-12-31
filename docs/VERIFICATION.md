@@ -1,3 +1,52 @@
+# Taalmel 2.0 · verification
+
+Scope FULL on feature/taalmel-2-full, based on 27791ad. See [acceptance gaps](BUILD-STATUS.md). Classroom deployment, the student pilot and independent translation review remain pending.
+
+## Hosted verification
+
+GitHub Actions passed all four jobs on commit `5c6ba16` in both the [feature branch run](https://github.com/aayush-as69/Taalmel/actions/runs/52968500443) and the [pull request run](https://github.com/aayush-as69/Taalmel/actions/runs/52968521549). They covered browser and offline journeys, the original PostgreSQL recording, cross-engine experiments and the classroom service. See [pull request #1](https://github.com/aayush-as69/Taalmel/pull/1) for subsequent checks.
+
+## Local checks
+
+Used Linux, Node 24.22.3, Python 3.12.14 in a virtual environment, Playwright Chromium 161 and disposable databases. npm ci installed the original lockfile. The baseline had 45 Node tests, five Vitest tests and 17 Python tests. The initial browser run lacked its binary. The system browser blocked file access and a concurrent rebuild disrupted the original preview. After installing Playwright Chromium and isolating the preview, all 26 original browser checks passed.
+
+- `npm test` passed 54 Node tests and five Vitest tests. The nine added Node tests include simulation replay, conflict handling and mastery boundaries.
+- `python -m unittest discover -s tests/python -v` passed 21, including both possible victims, balanced duplicate rejection, aborted posting rejection and bounded retry exhaustion. The independent reference checker and ABBA replay also passed.
+- `npm run build` checked the recording digests and produced dist and portable/Taalmel.html. Development and preview server HTTP smoke checks passed. A plain Python HTTP server returned the same entry document for all 15 directory entries.
+- `npm run test:offline` used file URLs with networking disabled. It exercised local resume, an English-to-Hindi switch, a 10/10 Hindi challenge, projection and the ticket regression. The catalogue check covers ten prompt sets, interpolation markers, all recorded titles and states, and the guided and interactive simulations. It cannot judge translation quality.
+- `npm run test:classroom` passed two integration tests. The deployment test checks cross-instance rate limits, expiry, denied origins, host restrictions and response headers. The classroom workflow checks assignment and reporting behavior. It uses two educators, separate classes, two learners and a nonmember. It covers ordered decisions, a fresh app instance, concurrent duplicate receipts, caps, forged scores, conflicting keys, manual release, feedback, scoped export, expired and revoked invitations, deletion and logout. The connected Chromium script uses a second browser context for the student.
+- The service and PostgreSQL were restarted locally. Existing synthetic submissions remained present. No real student information was collected.
+
+### Integrated result
+
+All 111 tests passed after one rerun, with zero skips across Node (54), Vitest (5), Python unit tests (21), Chromium (29) and Flask integration tests (2). On the final build, `npm run test:e2e -- --timeout=120000` passed 28 checks. The 90-state ticket check reached its own 90-second timeout while other browser jobs were active. It passed in 26.4 seconds using `npm run test:e2e -- --last-failed --workers=1 --timeout=120000` with unchanged assertions and the original limit. Lint, formatting and the prompt catalogue check passed. `npm run test:journeys` and `npm run test:connected` are additional checks outside that total. Axe A and AA checks ran on the landing page, modal, ticket, new lab directory, wait, cycle, ordered transfer, inventory challenge, teacher projection and populated dashboard. The classroom script also reloaded a saved prediction, followed the common mistake link and assigned the other variation in Hindi with a hint and manual release. `npm run test:parity` checked 5,130 scoring pairs. These checks are separate from the test count.
+
+## Local deployment checks
+
+The connected browser script used Waitress 3.0.2 on loopback. It tested a Hindi form error at 320 px, a language switch while the error was visible and a failed sign-in. A separate `python -m classroom.verify_tls` check used a temporary HTTPS certificate and a fictional account. It verified secure, HttpOnly and SameSite cookies, expiry, logout and rejection of the revoked session. The HTTP test client and TLS check contacted only local servers.
+
+The four workflow jobs were parsed locally and their shell blocks checked with Bash. Public certificates, proxy forwarding, NAT behavior under load and production database restoration remain unverified. See [operations](PLATFORM.md) and [review instructions](HINDI-REVIEW.md).
+
+## Independent measurements
+
+`npm run verify:db` used PostgreSQL 16.14 and psycopg 3.3.11. All 54 live executions matched the 72 normalized frames. Both cleanup probes passed. The original PostgreSQL 16.2 JSON was not regenerated. The ticket validator checked 18 runs and 90 states. Four plain schedules oversold. Neither repair oversold.
+
+The following recordings were generated locally and checked again. Each count describes a case, not an automated test.
+
+| Command                  | Evidence                                                                                 | Runs |
+| ------------------------ | ---------------------------------------------------------------------------------------- | ---: |
+| npm run verify:bank      | PostgreSQL 16.14, both lock orders, observed waits, deadlock, rollback, retry and ledger |    9 |
+| npm run verify:inventory | PostgreSQL 16.14 and MySQL InnoDB 8.4.13, including one extra locking read               |   27 |
+| npm run verify:sqlite    | SQLite 3.53.1 WAL, snapshot, busy snapshot and single writer                             |    3 |
+
+## Inspectable evidence
+
+The 320 px regression run caught header overflow after adding the language control. The control now lives in the compact menu. A stale English error assertion now checks both Hindi and English after a language switch. See full-landing-hi, full-ticket-hi, full-gap and full-network.
+
+The [screenshot directory](screenshots/) includes full-wait, full-cycle, full-ledger, full-inventory, full-reply, full-wal, full-challenge, full-ticket, full-projection and full-classroom. These are actual Chromium captures. The invitation is masked. New player checks include 320, 390, 768 and 1440 CSS pixels across both themes, with reduced motion. The narrow layout was adjusted to keep the turn counter together. Ticket reflow uses 200% equivalent emulation. These checks are not a complete device, locale and screen reader matrix.
+
+---
+
 # Taalmel v1 verification
 
 30 December 2026 · Local Linux release checks

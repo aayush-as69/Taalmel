@@ -1,0 +1,137 @@
+{
+  "last-ticket": [
+    [
+      "A locks the last ticket. B asks to read it before A commits.",
+      "Can B immediately read under the row lock?",
+      "Does B wait for A?",
+      "Is A waiting for B?",
+      "Can A finish?",
+      "Should B reread after release?",
+      "Should B sell if none remain?",
+      "Should a receipt require a successful update?",
+      "New case · plain AABB. Does B read 1?",
+      "Does B see A’s commit first?",
+      "010110101"
+    ],
+    [
+      "A ने अंतिम टिकट लॉक किया। कमिट से पहले B उसे पढ़ना चाहता है।",
+      "क्या B तुरंत पढ़ सकता है?",
+      "क्या B को A का इंतज़ार है?",
+      "क्या A को B का इंतज़ार है?",
+      "क्या A पूरा कर सकता है?",
+      "लॉक छूटने पर B फिर पढ़े?",
+      "शून्य बचने पर टिकट बेचे?",
+      "क्या सफल बदलाव पर ही रसीद बने?",
+      "नया उदाहरण · सादा AABB। क्या B ने 1 पढ़ा?",
+      "क्या B को A का कमिट पहले दिखता है?"
+    ]
+  ],
+  "transfers": [
+    [
+      "A already holds both 101 and 202. B requests 202.",
+      "Is A blocked?",
+      "Is B waiting for A?",
+      "Is there a reverse edge?",
+      "Can A finish now?",
+      "Should B wait until release?",
+      "Should a retry use a new business ID?",
+      "Should each transfer post twice, once on each side?",
+      "New case · A holds 101, B holds 202 and A asks for 202. Does B asking for 101 close a cycle?",
+      "Would locking 101 first in both transfers prevent that cycle?",
+      "010110111"
+    ],
+    [
+      "A के पास 101 और 202 हैं। B को 202 चाहिए।",
+      "क्या A रुका है?",
+      "क्या B को A का इंतज़ार है?",
+      "क्या उलटी दिशा में भी तीर है?",
+      "क्या A अब पूरा कर सकता है?",
+      "क्या B लॉक छूटने तक रुके?",
+      "दोबारा प्रयास में नई व्यावसायिक आईडी लें?",
+      "क्या हर लेन-देन में दोनों तरफ़ एक-एक प्रविष्टि हो?",
+      "नया उदाहरण · A के पास 101 और B के पास 202 है। A को 202 चाहिए। क्या B के 101 माँगने से चक्र बनेगा?",
+      "क्या दोनों पहले 101 लॉक करके चक्र रोक सकते हैं?"
+    ]
+  ],
+  "inventory": [
+    [
+      "PostgreSQL Repeatable Read. Two staff see ten free spaces. Each adds a different reservation for six.",
+      "Can both reservations commit?",
+      "Do they edit the same row?",
+      "Does the second commit exceed capacity?",
+      "Does a stable snapshot enforce the total?",
+      "Use Serializable?",
+      "Retry only the insert after 40001?",
+      "Should the retry decline six when four remain?",
+      "New case · P1 falls from 5 to 3 after A reads. Does Read Committed guarantee a stable reread?",
+      "Can Repeatable Read preserve 5 for A?",
+      "101010101"
+    ],
+    [
+      "PostgreSQL Repeatable Read में दोनों को दस जगह खाली दिखीं। दोनों ने अलग-अलग छह जगह चुनीं।",
+      "क्या दोनों कमिट हो सकते हैं?",
+      "क्या दोनों एक ही पंक्ति बदलते हैं?",
+      "क्या दूसरे कमिट से सीमा टूटती है?",
+      "क्या स्थिर स्नैपशॉट कुल सीमा लागू करता है?",
+      "Serializable चुनें?",
+      "40001 के बाद केवल INSERT दोहराएँ?",
+      "चार जगह बचने पर छह की माँग ठुकराएँ?",
+      "नया उदाहरण · A के पढ़ने पर P1 में 5 थे। अब 3 हैं। क्या Read Committed में वही मान मिलना तय है?",
+      "क्या Repeatable Read में A को फिर 5 मिल सकता है?"
+    ]
+  ],
+  "delivery": [
+    [
+      "Replication stops with one item on both views. The authority sells it. The isolated replica still shows one.",
+      "Can the replica promise it safely?",
+      "Is the replica stale?",
+      "Does the authority have stock?",
+      "Can two independent approvals conflict?",
+      "Require a single authority?",
+      "Can that reduce availability during a partition?",
+      "Erase the extra promise silently?",
+      "New case · worker crashed after commit before acknowledgement. Can the queue redeliver?",
+      "Should an atomic message record prevent another decrement?",
+      "010111011"
+    ],
+    [
+      "दोनों तरफ़ एक वस्तु थी। संपर्क टूटा और मुख्य भंडार ने उसे बेच दिया। प्रतिलिपि अब भी एक दिखाती है।",
+      "क्या प्रतिलिपि सुरक्षित वादा कर सकती है?",
+      "क्या प्रतिलिपि पुरानी है?",
+      "क्या मुख्य भंडार में वस्तु बची है?",
+      "क्या दो स्वतंत्र मंज़ूरियाँ टकरा सकती हैं?",
+      "एक ही प्राधिकरण रखें?",
+      "क्या इससे उपलब्धता घट सकती है?",
+      "दूसरा वादा चुपचाप मिटाएँ?",
+      "नया उदाहरण · कमिट के बाद पावती से पहले काम रुका। क्या संदेश फिर आएगा?",
+      "क्या साथ सहेजा गया संदेश रिकॉर्ड दूसरी कटौती रोकेगा?"
+    ]
+  ],
+  "sqlite-wal": [
+    [
+      "A is writing to a WAL database. B tries to write before A releases.",
+      "Can B write concurrently?",
+      "Does WAL permit readers during a write?",
+      "Can the busy timeout expire?",
+      "Does SQLITE_BUSY mean B committed?",
+      "Wait for A to release?",
+      "Retry within a bounded policy?",
+      "Disable transaction checks?",
+      "New case · A reads 5, B commits 3. Can A write safely from its stale snapshot?",
+      "Should A roll back and reread before deciding?",
+      "011011001"
+    ],
+    [
+      "A WAL डेटाबेस में लिख रहा है। B भी लिखना चाहता है।",
+      "क्या B साथ लिख सकता है?",
+      "क्या WAL में लिखते समय पढ़ सकते हैं?",
+      "क्या प्रतीक्षा समय समाप्त हो सकता है?",
+      "क्या SQLITE_BUSY का मतलब B ने कमिट किया?",
+      "A के छोड़ने तक रुकें?",
+      "सीमित बार प्रयास करें?",
+      "लेन-देन की जाँच हटाएँ?",
+      "नया उदाहरण · A ने 5 पढ़ा और B ने 3 कमिट किया। क्या A पुराने स्नैपशॉट से लिख सकता है?",
+      "क्या A फिर से पढ़कर निर्णय ले?"
+    ]
+  ]
+}

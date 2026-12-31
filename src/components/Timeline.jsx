@@ -1,3 +1,4 @@
+import { msg } from '../locale.js'
 import {
   BookOpen,
   LockKeyhole,
@@ -38,13 +39,13 @@ function Lane({ id, frame, shown }) {
     <td className={'lane ' + id}>
       {who === id && (
         <span className="sr">
-          {id} requests {action}.{' '}
+          {id} {msg('requests')} {action}.{' '}
         </span>
       )}
       {!shown && who === id ? (
         <span className="pending">
           <Icon />
-          {action === 'check' ? 'Check stock' : 'Finish checkout'}
+          {action === 'check' ? msg('Check stock') : msg('Finish checkout')}
         </span>
       ) : null}
       {events.length > 0 && (
@@ -67,29 +68,29 @@ function Lane({ id, frame, shown }) {
 function Transport({ state, act }) {
   const { playing, step, branch } = state
   const Icon = playing ? Pause : step === 4 ? RotateCw : Play
-  const label = playing ? 'Pause' : step === 4 ? 'Replay' : branch ? 'Play changed order' : 'Play'
+  const label = playing ? 'Pause' : step === 4 ? 'Replay' : branch ? msg('Play changed order') : 'Play'
   function seek(to) {
     act('seek', { step: to })
   }
   return (
     <div className="transport">
-      <button className="btn primary play" aria-label={label} onClick={() => act('toggle')}>
+      <button className="btn primary play" aria-label={msg(label)} onClick={() => act('toggle')}>
         <Icon fill={step === 4 ? 'none' : 'currentColor'} />
         <span>
           {branch && !playing ? (
             <>
-              <span className="long">Play changed order</span>
-              <span className="short">Play</span>
+              <span className="long">{msg('Play changed order')}</span>
+              <span className="short">{msg('Play')}</span>
             </>
           ) : (
-            label
+            msg(label)
           )}
         </span>
       </button>
       <button
         className="icon subtle"
-        aria-label="Back"
-        title="Back one turn"
+        aria-label={msg('Back')}
+        title={msg('Back one turn')}
         aria-disabled={step === 0}
         onClick={() => {
           if (step) seek(step - 1)
@@ -99,8 +100,8 @@ function Transport({ state, act }) {
       </button>
       <button
         className="icon subtle"
-        aria-label="Next"
-        title="Next turn"
+        aria-label={msg('Next')}
+        title={msg('Next turn')}
         aria-disabled={step === 4}
         onClick={() => {
           if (step < 4) seek(step + 1)
@@ -110,8 +111,8 @@ function Transport({ state, act }) {
       </button>
       <button
         className="icon subtle"
-        aria-label="Run to end"
-        title="Run to end"
+        aria-label={msg('Run to end')}
+        title={msg('Run to end')}
         aria-disabled={step === 4}
         onClick={() => {
           if (step < 4) seek(4)
@@ -120,17 +121,17 @@ function Transport({ state, act }) {
         <ChevronsRight />
       </button>
       <span className="counter">
-        <span>Turn </span>
+        <span>{msg('Turn')} </span>
         {step} / 4
       </span>
       <button
         className="btn subtle reset"
-        aria-label="Start over"
-        title="Start over"
+        aria-label={msg('Start over')}
+        title={msg('Start over')}
         onClick={() => act('reset')}
       >
         <RotateCcw />
-        <span>Start over</span>
+        <span>{msg('Start over')}</span>
       </button>
     </div>
   )
@@ -142,8 +143,8 @@ export function Timeline({ run, state, act, difference }) {
   return (
     <section className="timeline" aria-labelledby="timeline-title">
       <div className="between timeline-top">
-        <h2 id="timeline-title">Timeline</h2>
-        <div className="modes" role="group" aria-label="Checkout strategy">
+        <h2 id="timeline-title">{msg('Timeline')}</h2>
+        <div className="modes" role="group" aria-label={msg('Checkout strategy')}>
           {MODES.map((name) => {
             const Icon = icons[name]
             return (
@@ -161,21 +162,21 @@ export function Timeline({ run, state, act, difference }) {
       </div>
       <table className="trace">
         <caption className="sr">
-          Buyer requests, actual events and committed inventory for {state.order}
+          {msg('Buyer requests, actual events and committed inventory for')} {state.order}
         </caption>
         <thead>
           <tr>
-            <th scope="col">Turn</th>
+            <th scope="col">{msg('Turn')}</th>
             {buyers.map((id) => (
               <th scope="col" key={id}>
                 <span className={'lane-title ' + id}>
                   <i />
-                  Buyer {id}
+                  {msg('Buyer')} {id}
                 </span>
               </th>
             ))}
-            <th scope="col">Left</th>
-            <th scope="col">Booked</th>
+            <th scope="col">{msg('Left')}</th>
+            <th scope="col">{msg('Booked')}</th>
           </tr>
         </thead>
         <tbody>
@@ -193,14 +194,14 @@ export function Timeline({ run, state, act, difference }) {
                 <th scope="row">
                   <button
                     className="turn"
-                    title={shown ? 'Inspect turn ' + (i + 1) : 'Advance to turn ' + (i + 1)}
+                    title={shown ? msg('Inspect turn ') + (i + 1) : msg('Advance to turn ') + (i + 1)}
                     aria-current={step === i + 1 ? 'step' : undefined}
                     onClick={() => act('seek', { step: i + 1 })}
                   >
-                    <b className="sr">Go to turn</b> <span>{i + 1}</span>{' '}
+                    <b className="sr">{msg('Go to turn')}</b> <span>{i + 1}</span>{' '}
                     {shown && (
                       <small className={frame.requested[0]}>
-                        {frame.requested[0]} {frame.requested[1]}
+                        {frame.requested[0]} {msg(frame.requested[1])}
                       </small>
                     )}
                   </button>
@@ -219,8 +220,9 @@ export function Timeline({ run, state, act, difference }) {
       </table>
       <Transport state={state} act={act} />
       <div className="sr" role="status" aria-live="polite" aria-atomic="true">
-        {strategies[mode]} {state.order}. Turn {step} of 4. {current.events.map(describe).join(' ')}{' '}
-        {current.remaining} left. {current.confirmed.length} booked.
+        {strategies[mode]} {state.order}
+        {msg('. Turn')} {step} {msg('of 4.')} {current.events.map(describe).join(' ')}{' '}
+        {current.remaining} {msg('left.')} {current.confirmed.length} {msg('booked.')}
       </div>
     </section>
   )

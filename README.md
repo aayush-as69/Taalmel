@@ -32,6 +32,16 @@
   <a href="docs/screenshots/explore-1440.png">SQL and event log</a>
 </p>
 
+## Taalmel 2.0 development branch
+
+Run `npm ci`, `npm run build`, then `npm run preview` and open `/labs`. Choose Transfers, step to the first wait and decide whether B can still run. Advance once to see the cycle. Finish, check both transfers and try Ordered. Also explore transaction isolation, delivery failures and SQLite WAL. Use `/teach` for projection or `portable/Taalmel.html` for offline practice.
+
+![Recovered transfer ledger](docs/screenshots/full-ledger.png)
+
+[Setup and contracts](docs/PLATFORM.md) · [Verification](docs/VERIFICATION.md) · [Banking pilot](docs/BANK-PILOT.md) · [Open work](docs/BUILD-STATUS.md)
+
+The optional Flask service uses a dedicated PostgreSQL database. Keep this development build on synthetic data. English and Hindi question sets cover five topics. The [bilingual review sheet](docs/HINDI-REVIEW.md) and [GCET facilitator guide](docs/BANK-PILOT.md) are ready for independent review. See [connected service hardening](docs/PLATFORM.md#connected-service-hardening) before running the classroom. Use `/simulation` to inject faults or replay saved decisions. Use `/challenge/last-ticket/v1` for ticket practice. The original ticket walkthrough follows.
+
 ## Quick start
 
 Use Node.js 24 and npm. The browser plays back recorded transactions, so you can explore every outcome without a database, API key or account.

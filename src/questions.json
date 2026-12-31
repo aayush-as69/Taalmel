@@ -1,0 +1,67 @@
+{
+  "transfers": [
+    "A holds 303. B holds 404 and asks for 303. A needs 404 next.",
+    "Can A still make a request?",
+    "Does A asking for 404 close the cycle?",
+    "Does B need 404 from A?",
+    "Does A need 404 from B?",
+    "Should both lock 303 first?",
+    "Starting at ₹1000 and ₹700, A sends ₹300 and B sends ₹200 back. Is 303 left with ₹800?",
+    "Should there be four postings in total?",
+    "New case · C holds both rows. D waits. Is this a cycle?",
+    "Can C release both by committing?",
+    "110110101"
+  ],
+  "inventory": [
+    "MySQL InnoDB · A writes 9 over 5. B reads at Read Uncommitted before rollback.",
+    "Can B see 9?",
+    "Did A commit 9?",
+    "Is B’s read decisive?",
+    "Will rollback leave 5?",
+    "Would Read Committed hide 9?",
+    "Is a dirty read required at Read Uncommitted?",
+    "Does PostgreSQL show 9 here?",
+    "New case · At PostgreSQL Read Committed, can an inserted row appear on a repeated search?",
+    "Would Repeatable Read preserve the original set?",
+    "101110011"
+  ],
+  "delivery": [
+    "R28 reserves one of two items. The reply disappears.",
+    "Can the client infer failure?",
+    "Could the store already have committed?",
+    "Does a new ID prove a new intention?",
+    "Can a second decrement sell both items?",
+    "Retry R28 unchanged?",
+    "Accept a changed payload under R28?",
+    "Save the receipt and decrement together?",
+    "New case · worker crashes before commit. Should redelivery still reserve one?",
+    "Does an absent ACK prove rollback?",
+    "010110110"
+  ],
+  "sqlite-wal": [
+    "A reads 5 in WAL mode. B commits 3.",
+    "Will A see 3 in the same snapshot?",
+    "Is 3 committed?",
+    "Does A still see 5?",
+    "Can A upgrade that stale snapshot to write?",
+    "Should A restart?",
+    "Will a fresh read see 3?",
+    "Should A reuse the old decision?",
+    "New case · another writer holds a write lock. Can both write at once?",
+    "Can a bounded retry succeed after release?",
+    "011011001"
+  ],
+  "last-ticket": [
+    "One seat. A and B both read 1. A finishes first with an unchecked update.",
+    "Can both receive receipts?",
+    "Was B’s old read still current?",
+    "Did A finish before B wrote?",
+    "Can two receipts violate the rule even if stock shows zero?",
+    "Guard the write with remaining > 0?",
+    "Issue a receipt when no row changed?",
+    "Would a row lock before reading prevent the race?",
+    "New case · ABBA with a guard. Does A win?",
+    "Does B win because B attempts the write first?",
+    "101110101"
+  ]
+}

@@ -1,3 +1,4 @@
+import { msg } from '../locale.js'
 import { ChevronsRight, ChevronDown, CodeXml, LockKeyhole, FileText } from 'lucide-react'
 import { explainEvent, describe, effect, strategies } from '../lessons/ticket.js'
 import { selectFrame } from '../engine/index.js'
@@ -8,14 +9,14 @@ export function Difference({ run, plain, difference, state, act }) {
   const point = difference ? run.frames[difference - 1] : null
   const message = !point
     ? state.step === 4
-      ? 'This order produced identical events under both strategies.'
-      : 'The observations so far match plain read.'
-    : `Plain read. ${plain.frames[difference - 1].events.map(describe).join(' ')} ${strategies[state.mode]}. ${point.events.map(describe).join(' ')}`
+      ? msg('This order produced identical events under both strategies.')
+      : msg('The observations so far match plain read.')
+    : `${msg('Plain read')}. ${plain.frames[difference - 1].events.map(describe).join(' ')} ${strategies[state.mode]}. ${point.events.map(describe).join(' ')}`
   return (
     <div className="delta">
       {difference && (
         <button className="link" onClick={() => act('seek', { step: difference })}>
-          First difference at turn {difference}
+          {msg('First difference at turn')} {difference}
         </button>
       )}
       <p>{message}</p>
@@ -35,18 +36,19 @@ export default function Inspector({ run, state, act }) {
     >
       <summary>
         <CodeXml />
-        Why did this happen?<span>SQL &amp; event log</span>
+        {msg('Why did this happen?')}
+        <span>{msg('SQL & event log')}</span>
         <ChevronDown />
       </summary>
       <div className="inspect-body">
         {!step ? (
-          <p>Play a turn to inspect the query and the values each buyer saw.</p>
+          <p>{msg('Play a turn to inspect the query and the values each buyer saw.')}</p>
         ) : (
           <>
             <div className="between">
               <h3>
-                Turn {step} · Buyer {current.requested[0]} requests{' '}
-                {current.requested[1] === 'check' ? 'a stock check' : 'checkout'}
+                {msg('Turn')} {step} {msg('· Buyer')} {current.requested[0]} {msg('requests')}{' '}
+                {msg(current.requested[1] === 'check' ? 'a stock check' : 'checkout')}
               </h3>
               {current.buyers[current.requested[0]].waitingFor && <LockKeyhole />}
             </div>
@@ -64,25 +66,25 @@ export default function Inspector({ run, state, act }) {
                     </pre>
                   )}
                   <p>
-                    <b>Database</b> {info.db}
+                    <b>{msg('Database')}</b> {info.db}
                   </p>
                   <p>
-                    <b>Application</b> {info.app}
+                    <b>{msg('Application')}</b> {info.app}
                   </p>
                 </section>
               )
             })}
             <h3 className="flex">
               <FileText />
-              Event log
+              {msg('Event log')}
             </h3>
             <ol className="event-log">
               {run.frames.slice(0, step).map((f, i) => (
                 <li key={i}>
                   <div>
                     <button className="link" onClick={() => act('seek', { step: i + 1 })}>
-                      Turn {i + 1} · {f.requested[0]}{' '}
-                      {f.requested[1] === 'check' ? 'checks' : 'finishes'}
+                      {msg('Turn')} {i + 1} · {f.requested[0]}{' '}
+                      {msg(f.requested[1] === 'check' ? 'checks' : 'finishes')}
                       <ChevronsRight />
                     </button>
                   </div>
@@ -93,8 +95,9 @@ export default function Inspector({ run, state, act }) {
               ))}
             </ol>
             <p className="quiet">
-              Each finish groups the stock write, any booking and the commit. A blocked request can
-              complete on a later turn.
+              {msg(
+                'Each finish groups the stock write, any booking and the commit. A blocked request can complete on a later turn.',
+              )}
             </p>
           </>
         )}
