@@ -80,14 +80,45 @@ class Workflow(unittest.TestCase):
         receipt = call(s, "submit", **other_body)["receipt"]
 
         def work():
-            return call(s, "home")["rooms"][0]["tasks"][-1]["work"][0]
+            return next(
+                task
+                for task in call(s, "home")["rooms"][0]["tasks"]
+                if task["id"] == new
+            )["work"][0]
 
         self.assertNotIn("score", work())
+        self.assertNotIn("breakdown", work())
+        call(other, "report", 403, cid=cid)
+        page = call(t, "report", cid=cid, limit=1)
+        self.assertIsNotNone(page["next"])
+        self.assertEqual(
+            call(t, "report", cid=cid, after=page["next"])["rows"][0]["id"], receipt
+        )
         call(other, "release", 403, cid=cid, task=new)
         call(other, "feedback", 403, cid=cid, attempt=receipt, feedback="outside")
         call(t, "feedback", cid=cid, attempt=receipt, feedback="Check R28")
         call(t, "release", cid=cid, task=new)
         self.assertEqual(work()["score"], 10)
+        self.assertEqual(work()["breakdown"]["transfer"], 2)
+        call(s, "hint", 403, task=new)
+        call(
+            t,
+            "assign",
+            cid=cid,
+            lesson="transfers",
+            maximum=1,
+            due="2099-01-01T00:00Z",
+            language="hi",
+            variant="m7",
+            hints=True,
+        )
+        follow = room()["tasks"][-1]["id"]
+        call(s, "hint", task=follow)
+        draft = call(s, "home")["rooms"][0]["tasks"][-1]
+        self.assertTrue(draft["draft"]["assisted"])
+        self.assertEqual(draft["language"], "hi")
+        self.assertEqual(len(draft["questions"]), 10)
+        self.assertNotIn("content", draft)
         self.assertEqual(work()["feedback"], "Check R28")
         self.assertIn("10", call(t, "export", cid=cid)["csv"])
         expired = room()["invite"]

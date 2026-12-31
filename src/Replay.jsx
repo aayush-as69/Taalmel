@@ -1,3 +1,6 @@
+import { hindiEnabled } from './locale'
+import initial from './questions.json'
+import cases from './cases.json'
 import { msg } from './locale.js'
 import { useState } from 'react'
 export function Replay({ id, run, n, keys, data, restore }) {
@@ -33,14 +36,18 @@ export function Replay({ id, run, n, keys, data, restore }) {
       <label>
         {msg('Open replay')} <input type="file" accept=".json" onChange={load} />
       </label>
-      <p role="status">{message}</p>
+      <p role="status">{msg(message)}</p>
     </details>
   )
 }
 export function Projection({ catalog }) {
   const [key, choose] = useState('transfers'),
     [count, reveal] = useState(0)
-  const q = catalog[key].slice(0, 10)
+  const [alternate, change] = useState(false),
+    [solutions, show] = useState(false)
+  const hi = hindiEnabled()
+  const q = (alternate ? cases[key][Number(hi)] : catalog[key]).slice(0, 10)
+  const answer = (alternate ? cases[key][0] : initial[key])[10]
   return (
     <section className="projection">
       <select
@@ -48,6 +55,7 @@ export function Projection({ catalog }) {
         value={key}
         onChange={(e) => {
           choose(e.target.value)
+          show(false)
           reveal(0)
         }}
       >
@@ -55,6 +63,15 @@ export function Projection({ catalog }) {
           <option key={x}>{x}</option>
         ))}
       </select>
+      <button
+        onClick={() => {
+          change(!alternate)
+          reveal(0)
+          show(false)
+        }}
+      >
+        {alternate ? msg('Initial case') : msg('Transfer case')}
+      </button>
       <h2>{q[0]}</h2>
       <ol>
         {q.slice(1, count + 1).map((x) => (
@@ -65,12 +82,27 @@ export function Projection({ catalog }) {
         {msg('Reveal next question')}
       </button>
       <button onClick={() => reveal(0)}>{msg('Reset')}</button>
-      <button onClick={() => window.print()}>{msg('Print questions')}</button>
-      <ol className="printOnly">
-        {q.slice(1).map((x) => (
-          <li key={x}>{x}</li>
-        ))}
-      </ol>
+      <button aria-pressed={solutions} onClick={() => show(!solutions)}>
+        {hi ? 'शिक्षक उत्तर कुंजी' : 'Instructor answer key'}
+      </button>
+      <button onClick={() => window.print()}>
+        {solutions ? (hi ? 'उत्तर प्रिंट करें' : 'Print answers') : msg('Print questions')}
+      </button>
+      {solutions ? (
+        <ol className="answerKey">
+          {q.slice(1).map((x, i) => (
+            <li key={x}>
+              {x} · {msg(answer[i] === '1' ? 'Yes' : 'No')}
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <ol className="printOnly">
+          {q.slice(1).map((x) => (
+            <li key={x}>{x}</li>
+          ))}
+        </ol>
+      )}
     </section>
   )
 }

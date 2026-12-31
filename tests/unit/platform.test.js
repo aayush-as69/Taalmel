@@ -75,3 +75,11 @@ test('Crash, redelivery, reconciliation and terminal state are observable', () =
   )
   assert.deepEqual(actions(replay('Worker', 17, Array(16).fill(['Crash', 'Restart']).flat()).at(-1)), [])
 })
+
+import { unpack } from '../../src/catalog.js'
+test('Optional evidence failures stay isolated', () => {
+  assert.equal(unpack('{', 3), null)
+  assert.equal(unpack('{"bad":[{"title":"fake"}]}', 1), null)
+  assert.equal(unpack(JSON.stringify(inventory), 26), null)
+  assert.deepEqual(unpack(JSON.stringify(inventory), 27), inventory)
+})

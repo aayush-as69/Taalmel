@@ -109,6 +109,27 @@ export function outcome(state, frame) {
 }
 
 export function explainEvent(event, mode, buyers) {
+  const info = eventInfo(event, mode, buyers)
+  if (!hindiEnabled()) return info
+  const [who, kind, value] = event
+  const [db, app] = {
+    read: [
+      `पठन का परिणाम ${value}।` + (mode === 'lock' ? ' लेन-देन समाप्त होने तक पंक्ति लॉक है।' : ''),
+      `${who} ने यह संख्या सहेजी।`,
+    ],
+    resumed: [`रुका हुआ पठन फिर चला। परिणाम ${value}।`, `${who} ने नया मान सहेजा।`],
+    wait: [`${value} के पास पंक्ति लॉक है।`, `${who} को अभी नया मान नहीं मिला।`],
+    queued: ['पहला पठन अभी रुका है।', 'ऐप ने अनुरोध कतार में रखा। व्यस्त कनेक्शन पर नया SQL नहीं भेजा।'],
+    booked: [
+      'एक पंक्ति बदली। शेष शून्य है और बुकिंग कमिट हुई।',
+      `${who} ने पहले ${buyers[who].seen} देखा। रसीद कमिट के बाद मिली।`,
+    ],
+    guard_miss: ['कोई पंक्ति शर्त पर खरी नहीं उतरी।', 'बुकिंग नहीं हुई और रसीद जारी नहीं हुई।'],
+    sold_out: ['लेन-देन बिना बुकिंग बंद हुआ।', `${who} को शून्य दिखा इसलिए ऐप ने बदलाव नहीं किया।`],
+  }[kind]
+  return { ...info, db, app }
+}
+function eventInfo(event, mode, buyers) {
   const [who, kind, value] = event
   const check = mode === 'lock' ? queries.lock : queries.read
   const cached = buyers[who].seen

@@ -52,3 +52,15 @@ test('New labs · WCAG A and AA checkpoints', async ({ page }) => {
     expect.soft(report.violations.map((v) => [path, v.id, v.nodes.map((n) => n.target)])).toEqual([])
   }
 })
+test('Instructor key stays out of the printable student sheet', async ({ page }) => {
+  await page.goto('/teach')
+  await page.emulateMedia({ media: 'print' })
+  await expect(page.locator('.printOnly li')).toHaveCount(9)
+  await expect(page.locator('.answerKey')).toHaveCount(0)
+  await page.emulateMedia({ media: 'screen' })
+  await page.getByText('Instructor answer key').click()
+  await page.emulateMedia({ media: 'print' })
+  await expect(page.locator('.answerKey')).toBeVisible()
+  await expect(page.locator('.answerKey li')).toHaveCount(9)
+  await expect(page.locator('.printOnly')).toHaveCount(0)
+})

@@ -1,3 +1,4 @@
+import { Rubric } from './Rubric'
 import { formatDate } from './locale'
 import { msg } from './locale.js'
 import { useState, useEffect } from 'react'
@@ -87,7 +88,7 @@ export default function Classroom({ hi, assignment }) {
         a.click()
         return
       }
-      m(result.receipt ? 'Receipt #' + result.receipt : '')
+      m(result.receipt ? msg('Receipt #') + result.receipt : '')
       set(op === 'logout' ? null : await api('home'))
     } catch (e) {
       m(e.message)
@@ -141,19 +142,21 @@ export default function Classroom({ hi, assignment }) {
                   <>
                     {['invite', 'revoke', 'export', 'archive'].map((op) => (
                       <button
-                        key={op}
+                        key={msg(op)}
                         onClick={() => {
-                          if (op !== 'archive' || confirm('Hide class and keep all records?'))
+                          if (op !== 'archive' || confirm(msg('Hide class and keep all records?')))
                             run(op, { cid })
                         }}
                       >
-                        {op}
+                        {msg(op)}
                       </button>
                     ))}
                     <button
                       onClick={() =>
                         confirm(
-                          'Permanently delete this class, all its assignments and all submissions? User accounts remain.',
+                          msg(
+                            'Permanently delete this class, all its assignments and all submissions? User accounts remain.',
+                          ),
                         ) && run('delete', { cid, confirm: 'DELETE' })
                       }
                     >
@@ -167,7 +170,7 @@ export default function Classroom({ hi, assignment }) {
                         {who}{' '}
                         <button
                           onClick={() =>
-                            confirm('Remove access and keep work?') && run('remove', { cid, who })
+                            confirm(msg('Remove access and keep work?')) && run('remove', { cid, who })
                           }
                         >
                           {msg('Remove')}
@@ -250,15 +253,22 @@ export default function Classroom({ hi, assignment }) {
                           {w.who} ·{' '}
                           {w.id
                             ? !admin && !task.released
-                              ? 'Receipt #' + w.id + ' · Awaiting release'
+                              ? msg('Receipt #') + w.id + msg(' · Awaiting release')
                               : '#' +
                                 w.id +
                                 ' · ' +
                                 w.score +
                                 '/10 ' +
-                                (w.mastery ? 'Mastered' : 'Review')
-                            : 'Missing'}{' '}
+                                msg(w.mastery ? 'Mastered' : 'Review')
+                            : msg('Missing')}{' '}
                           {w.feedback}
+                          {w.breakdown && (
+                            <Rubric
+                              value={w.breakdown}
+                              id={task.lesson}
+                              alternate={task.variant === 'm7'}
+                            />
+                          )}
                           {admin && w.id && form('feedback', ['feedback'], { cid, attempt: w.id })}
                         </div>
                       ))}

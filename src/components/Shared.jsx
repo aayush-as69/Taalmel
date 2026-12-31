@@ -85,7 +85,7 @@ function Share({ state, db, onDismiss }) {
         {msg('Copy replay link')}
       </button>
       <span className="copy-status" role="status">
-        {message}
+        {msg(message)}
       </span>
       <hr />
       <h3>{msg('Export recording')}</h3>
@@ -134,7 +134,7 @@ export function ThemeToggle() {
   return (
     <button
       className="icon subtle"
-      aria-label={'Use ' + (dark ? 'light' : 'dark') + ' theme'}
+      aria-label={msg('Use ' + (dark ? 'light' : 'dark') + ' theme')}
       onClick={() => setDark(!dark)}
     >
       {dark ? <Sun /> : <Moon />}

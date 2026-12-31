@@ -11,7 +11,7 @@ export function Difference({ run, plain, difference, state, act }) {
     ? state.step === 4
       ? msg('This order produced identical events under both strategies.')
       : msg('The observations so far match plain read.')
-    : `Plain read. ${plain.frames[difference - 1].events.map(describe).join(' ')} ${strategies[state.mode]}. ${point.events.map(describe).join(' ')}`
+    : `${msg('Plain read')}. ${plain.frames[difference - 1].events.map(describe).join(' ')} ${strategies[state.mode]}. ${point.events.map(describe).join(' ')}`
   return (
     <div className="delta">
       {difference && (

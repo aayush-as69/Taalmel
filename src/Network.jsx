@@ -39,7 +39,9 @@ export default function Network({ link }) {
         onChange={(e) => set({ ...input, story: e.target.value, log: [], cursor: 0 })}
       >
         {starts.map((x) => (
-          <option key={x}>{x}</option>
+          <option key={x} value={x}>
+            {msg(x)}
+          </option>
         ))}
       </select>
       <button onClick={() => set({ ...input, seed: (seed % 99) + 1, log: [], cursor: 0 })}>
@@ -57,12 +59,12 @@ export default function Network({ link }) {
         </p>
         {s.worker && (
           <p>
-            {msg('Worker')} {s.worker} {msg('· Queue')} {s.queue}
+            {msg('Worker')} {msg(s.worker)} {msg('· Queue')} {s.queue}
           </p>
         )}
         {s.replica !== undefined && (
           <p>
-            {msg('Replica')} {s.replica} · {s.connected ? 'Connected' : 'Disconnected'}
+            {msg('Replica')} {s.replica} · {msg(s.connected ? 'Connected' : 'Disconnected')}
           </p>
         )}
         {actions(s).map((a) => (
@@ -86,7 +88,7 @@ export default function Network({ link }) {
         <button onClick={() => set({ ...input, log: [], cursor: 0 })}>{msg('Reset')}</button>
         <ol>
           {log.slice(0, cursor).map((a, i) => (
-            <li key={i}>{a}</li>
+            <li key={i}>{msg(a)}</li>
           ))}
         </ol>
       </section>
@@ -128,7 +130,7 @@ export default function Network({ link }) {
           }}
         />
       </label>
-      <p role="alert">{error}</p>
+      <p role="alert">{msg(error)}</p>
     </>
   )
 }

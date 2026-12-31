@@ -12,7 +12,9 @@ try {
   const shot = async (name) => {
     await page.evaluate(() => document.fonts.ready)
     await page.screenshot({ path: 'docs/screenshots/full-' + name + '.png', fullPage: true })
-    console.log(name, await page.evaluate(() => document.documentElement.scrollWidth))
+    const width = await page.evaluate(() => document.documentElement.scrollWidth)
+    assert(width <= 320, name + ' overflows at 320px')
+    console.log(name, width)
   }
   await page.goto(root + '?page=simulation')
   for (const a of ['Send', 'Commit', 'Lose reply']) await click(a)
@@ -35,6 +37,10 @@ try {
   await page.goto(root + '?order=ABAB&mode=lock&step=2')
   await page.locator('.timeline').waitFor()
   await shot('ticket-hi')
+  await click('English')
+  await page.getByRole('button', { name: 'Next', exact: true }).waitFor()
+  assert.equal(new URL(page.url()).searchParams.get('step'), '2')
+  await click('हिन्दी')
   await page.goto(root)
   await page.locator('.landing').waitFor()
   await shot('landing-hi')

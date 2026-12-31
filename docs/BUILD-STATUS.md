@@ -1,19 +1,19 @@
-# FULL · local branch
+# Taalmel 2.0 · FULL local development
 
-Base 27791ad. The final local suite passed 105 tests including 28 in Chromium. Reference and live PostgreSQL checks passed.
+Branch `feature/taalmel-2-full` starts at 27791ad. The ticket recording is unchanged. Public practice has no database or service dependency. See [verification](VERIFICATION.md), [operating instructions](PLATFORM.md) and [screenshots](screenshots/).
 
-1. Banking recorded and remeasured nine runs. The observer saw both blockers and SQLSTATE 40P01.
-2. Inventory recorded and remeasured 27 runs across PostgreSQL and MySQL.
-3. Eleven simulated branches and deterministic outcome tests. Fault choices use fixed schedules.
-4. Three WAL recordings, standalone practice, bilingual assessment prompts and print projection. Translation remains partial.
-5. Flask classroom journey passed using synthetic accounts. Server answer checkpoints and receipt persistence tested. Policy and reporting work remains.
+## Implemented and tested locally
 
-See docs/VERIFICATION.md and docs/screenshots/full-*.png. Human review, the GCET pilot and rollout remain pending.
+1. Banking has nine PostgreSQL runs, observed wait edges, 40P01 recovery, ordered prevention and strict business ID and posting checks. The recorder retries the entire transaction. Exhaustion uses a controlled test double.
+2. Inventory has 27 PostgreSQL and MySQL recordings. Learners predict the observation, compare isolation levels and jump to differences. Checkpoint alignment inserts gaps where one recording lacks an event.
+3. Delivery has eleven guided branches and an interactive simulator. Replay files and links preserve ordered actions, a seed, a version and a cursor. Invalid transitions and excessive logs are rejected.
+4. SQLite has three WAL recordings. Five topics each have two English and Hindi assessments. Offline practice includes local history, projection, separate printable questions and answers, and language switching.
+5. The optional Flask classroom supports invitation rotation, scoped assignments, initial and follow-up forms, hint and language settings, answer-by-answer resume, transactional receipts, delayed results, rubric breakdowns, matched scores, feedback, reporting, archive and confirmed deletion.
 
-## Outstanding acceptance work
+## Limits and release decision
 
-- The original ticket lesson stays independent. New players compare by ordinal turn, so a delayed action can fall out of alignment. Full checkpoint alignment and a shared ticket adapter remain open. Evidence is bundled at build time. Runtime recovery from optional module corruption is incomplete.
-- Banking remeasures separate postings and bounds retries. The published viewer shows the combined record and one successful retry. Terminal exhaustion is covered by a controlled test only. Inventory shows observed schedules, with no complete standard-guarantees matrix.
-- Simulated faults and recovery are selected from presets. A freely editable event queue, arbitrary action-log replay, per-concept case generators and complete assessment exposure tracking remain open. A fixed public challenge exists for each new lesson. There is no new standalone ticket assessment.
-- The language switch covers new lesson headings, selected controls and assessment prompts. Ticket text, events, feedback, handouts and teacher controls still need translation and human review.
-- Classroom supports fixed cases, acceptance windows ending at the deadline and immediate or manual release. Variant, language and hint policies, matched follow-up analysis, assignment-specific direct entry, pagination and per-mistake replay mapping remain open. A review link uses a representative checkpoint per lesson. A production security review and deployment remain pending.
+- Keep this a formative local build. The ticket experience retains its existing dedicated controls and URL parser. The newer labs share another player. A source build verifies all approved recording bytes. At runtime, optional packs are shape-checked separately. A damaged JavaScript bundle still requires a clean copy.
+- The public catalogue has two pinned assessment forms per topic. Subcases share each topic's rubric. Free-form network experiments remain ungraded. Public answer keys can be inspected. Resetting device storage clears local history, including hint and exposure flags. Prior exposure outside the application cannot be inferred.
+- The Hindi catalogue covers the main flows, including ticket controls, assessment prompts and explanations. Some technical events, dynamic accessibility text, form validation and service errors still use English. Language coverage and accessibility need human review. The automated locale check covers paired prompts and key shapes.
+- Classroom review uses public, concept-specific checkpoints. Some questions map to the same checkpoint. Matched follow-ups compare the earliest scores for each learner across two different forms. The home response loads the accessible class overview together. The class report is paginated. Rate limiting is local to one process.
+- This branch has no external rollout. A hosted CI run, production hardening, bilingual review and the five-person GCET pilot remain pending. Use only synthetic records. Keep [the observation sheet](BANK-PILOT.md) blank until a separately authorized pilot.

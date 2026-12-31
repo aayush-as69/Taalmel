@@ -1,3 +1,5 @@
+import { unpack } from './catalog'
+import { Rubric, breakdown } from './Rubric'
 import Inventory from './Inventory'
 import { changeLanguage, hindiEnabled } from './locale'
 import { msg } from './locale.js'
@@ -8,14 +10,19 @@ import { Evidence, Decisions } from './Evidence'
 import { Projection, Replay } from './Replay'
 import translated from './hi.json'
 import { useState, useEffect } from 'react'
-import transfers from './data/transfers.json'
-import inventory from './data/inventory.json'
-import wal from './data/sqlite-wal.json'
+import transfers from './data/transfers.json?raw'
+import inventory from './data/inventory.json?raw'
+import wal from './data/sqlite-wal.json?raw'
 import questions from './questions.json'
 import { delivery, grade } from './model'
 import Classroom from './Classroom'
 import './labs.css'
-const labs = { transfers, inventory, delivery, 'sqlite-wal': wal }
+const labs = {
+  transfers: unpack(transfers, 9),
+  inventory: unpack(inventory, 27),
+  delivery,
+  'sqlite-wal': unpack(wal, 3),
+}
 const titles = [
   'Both transfers have enough money. Why can’t either one finish?',
   'What can a transaction see?',
@@ -53,6 +60,54 @@ function get(k) {
     return null
   }
 }
+function Progress({ lesson, t }) {
+  return ['', '-m7'].map((suffix) => {
+    const key = lesson + suffix,
+      history = get(key),
+      draft = get('draft' + key)
+    const href = link('challenge/' + lesson + '/v1') + (suffix ? (file ? '&' : '?') + 'case=m7' : '')
+    if (!Array.isArray(history) || !history.length) {
+      return typeof draft === 'string' && draft.length > 0 && draft.length < 9 ? (
+        <a key={key} href={href}>
+          {t('Resume challenge', 'चुनौती जारी रखें')} {draft.length}/9
+        </a>
+      ) : null
+    }
+    const last = history.at(-1)
+    if (!history[0] || !last) return null
+    const needs =
+      last.breakdown &&
+      Object.entries(last.breakdown)
+        .filter(([k, v]) => v < { predict: 2, diagnose: 3, repair: 3, transfer: 2 }[k])
+        .map(([k]) => k)
+    return (
+      <details key={key}>
+        <summary>
+          {suffix ? t('Transfer case', 'नया उदाहरण') : t('Initial case', 'पहला उदाहरण')} · {last.score}
+          /10
+        </summary>
+        <p>
+          {t('First', 'पहला')} {history[0].score}/10 · {msg(history[0].status)}
+        </p>
+        {needs?.length > 0 && (
+          <p>
+            {t('Practice', 'अभ्यास')} · {needs.map(msg).join(', ')}
+          </p>
+        )}
+        <a href={href}>{t('Try again', 'फिर प्रयास करें')}</a>
+        <ol>
+          {history.map((entry, i) => (
+            <li key={i}>
+              {entry.score}/10 · {msg(entry.status)}{' '}
+              {entry.completed &&
+                new Date(entry.completed).toLocaleDateString(hindiEnabled() ? 'hi-IN' : 'en-IN')}
+            </li>
+          ))}
+        </ol>
+      </details>
+    )
+  })
+}
 function Challenge({ t }) {
   const alternate = params.get('case') === 'm7',
     slot = alternate ? id + '-m7' : id
@@ -74,6 +129,8 @@ function Challenge({ t }) {
         {
           a: next,
           hint,
+          breakdown: breakdown(next, q[10]),
+          completed: Date.now(),
           status:
             hint === 3
               ? 'exposed'
@@ -150,6 +207,7 @@ function Challenge({ t }) {
           <h2>
             {result.score}/10 · {msg(result.mastery ? 'Mastered' : 'Practice again')}
           </h2>
+          <Rubric value={breakdown(a, q[10])} id={id} alternate={alternate} />
           {[...a].map((x, i) => (
             <p key={i}>
               {x === q[10][i] ? '✓' : '×'} {q[i + 1]} {msg('· You chose')}{' '}
@@ -197,7 +255,7 @@ function Board({ frames, n, seek, label }) {
           <Evidence id={id} frames={frames} n={n} seek={seek} />
           <details>
             <summary>{msg('Inspector')}</summary>
-            <code>{f.sql || 'Initial state'}</code>
+            <code>{f.sql || msg('Initial state')}</code>
           </details>
           {frames.slice(0, n + 1).map((r, i) => (
             <button
@@ -311,7 +369,7 @@ function Player({ t }) {
         >
           {keys.map((k, i) => (
             <option value={i} key={k}>
-              {k}
+              {msg(k)}
             </option>
           ))}
         </select>
@@ -327,7 +385,7 @@ function Player({ t }) {
             toggle(!play)
           }}
         >
-          {play ? t('Pause', 'रोकें') : n === end ? 'Replay' : t('Play', 'चलाएँ')}
+          {play ? t('Pause', 'रोकें') : n === end ? msg('Replay') : t('Play', 'चलाएँ')}
         </button>
         <button disabled={n === end} onClick={() => seek(n + 1)}>
           {t('Next', 'आगे')} →
@@ -421,7 +479,9 @@ function Player({ t }) {
                 k !== keys[r] && (id === 'transfers' || k.split(' · ')[0] === keys[r].split(' · ')[0]),
             )
             .map((k) => (
-              <option key={k}>{k}</option>
+              <option key={k} value={k}>
+                {msg(k)}
+              </option>
             ))}
         </select>
       </label>
@@ -497,6 +557,9 @@ export default function Labs() {
     allSlots = Object.keys(questions).flatMap((x) => [x, x + '-m7'])
   return (
     <main className="labs" lang={hi ? 'hi' : 'en'}>
+      <a className="skip-link" href="#experiment-body">
+        {msg('Skip to player')}
+      </a>
       <nav>
         <a href={file ? location.pathname : '/'}>तालमेल</a>{' '}
         <a href={link('labs')}>{t('Explore labs', 'प्रयोग')}</a>{' '}
@@ -509,6 +572,7 @@ export default function Labs() {
           {hi ? 'English' : 'हिन्दी'}
         </button>
       </nav>
+      <div id="experiment-body" tabIndex={-1} />
       {mode === 'simulation' ? (
         <Network link={link} />
       ) : ['labs', 'teach'].includes(mode) ? (
@@ -524,32 +588,30 @@ export default function Labs() {
               /^(\/|\?page=)lab\/[a-z-]+\/v1[?&]run=\d+&step=\d+(&compare=\d+)?$/,
             ) && <a href={get('recent')}>{msg('Resume →')}</a>}
           <div className="boards">
-            {ids.map((k, i) => (
-              <section key={k}>
-                <small>
-                  0{i + 1} / {k} · {k === 'delivery' ? msg('Simulated') : msg('Recorded')}
-                </small>
-                <h2>{title(i)}</h2>
-                <a href={link('lab/' + k + '/v1')}>{msg('Explore →')}</a>
-                <a style={{ marginLeft: 16 }} href={link('challenge/' + k + '/v1')}>
-                  {msg('Challenge')}
-                </a>
-                {mode !== 'teach' && get(k)?.length > 0 && (
-                  <p>
-                    {msg('First')} {get(k)[0].status} {get(k)[0].score}
-                    {msg('/10 · Latest')} {get(k).at(-1).score}/10
-                  </p>
-                )}
-              </section>
-            ))}
+            {ids.map((k, i) =>
+              !labs[k] ? null : (
+                <section key={k}>
+                  <small>
+                    0{i + 1} / {k} · {k === 'delivery' ? msg('Simulated') : msg('Recorded')}
+                  </small>
+                  <h2>{title(i)}</h2>
+                  <a href={link('lab/' + k + '/v1')}>{msg('Explore →')}</a>
+                  <a style={{ marginLeft: 16 }} href={link('challenge/' + k + '/v1')}>
+                    {msg('Challenge')}
+                  </a>
+                  {mode !== 'teach' && <Progress lesson={k} t={t} />}
+                </section>
+              ),
+            )}
           </div>
+          {mode !== 'teach' && <Progress lesson="last-ticket" t={t} />}
           <a href={link('challenge/last-ticket/v1')}>{msg('Ticket challenge')}</a> ·{' '}
           <a href={file ? '?order=ABAB&mode=plain&step=0' : '/lab/last-ticket/v1'}>
             {msg('The last ticket')}
           </a>{' '}
           <button
             onClick={() => {
-              if (confirm('Clear local practice?')) {
+              if (confirm(msg('Clear local practice?'))) {
                 for (const k of [
                   ...allSlots,
                   ...allSlots.flatMap((x) => ['draft' + x, 'hint' + x]),
@@ -568,7 +630,11 @@ export default function Labs() {
       ) : (ids.includes(id) || (mode === 'challenge' && id === 'last-ticket')) &&
         v === 'v1' &&
         extra === undefined ? (
-        mode === 'challenge' ? (
+        id !== 'last-ticket' && !labs[id] ? (
+          <p role="alert">
+            {msg('Recording unavailable')} <a href={link('labs')}>{msg('Explore labs')}</a>
+          </p>
+        ) : mode === 'challenge' ? (
           [...params].some(
             ([k, x]) =>
               params.getAll(k).length !== 1 || !((file && k === 'page') || (k === 'case' && x === 'm7')),

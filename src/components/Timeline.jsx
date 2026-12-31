@@ -74,7 +74,7 @@ function Transport({ state, act }) {
   }
   return (
     <div className="transport">
-      <button className="btn primary play" aria-label={label} onClick={() => act('toggle')}>
+      <button className="btn primary play" aria-label={msg(label)} onClick={() => act('toggle')}>
         <Icon fill={step === 4 ? 'none' : 'currentColor'} />
         <span>
           {branch && !playing ? (
@@ -194,14 +194,14 @@ export function Timeline({ run, state, act, difference }) {
                 <th scope="row">
                   <button
                     className="turn"
-                    title={shown ? 'Inspect turn ' + (i + 1) : 'Advance to turn ' + (i + 1)}
+                    title={shown ? msg('Inspect turn ') + (i + 1) : msg('Advance to turn ') + (i + 1)}
                     aria-current={step === i + 1 ? 'step' : undefined}
                     onClick={() => act('seek', { step: i + 1 })}
                   >
                     <b className="sr">{msg('Go to turn')}</b> <span>{i + 1}</span>{' '}
                     {shown && (
                       <small className={frame.requested[0]}>
-                        {frame.requested[0]} {frame.requested[1]}
+                        {frame.requested[0]} {msg(frame.requested[1])}
                       </small>
                     )}
                   </button>

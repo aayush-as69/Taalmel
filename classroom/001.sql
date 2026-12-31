@@ -14,3 +14,4 @@ alter table tasks add column if not exists language text not null default 'en';
 alter table tasks add column if not exists hints boolean not null default false;
 alter table recipients add column if not exists assisted boolean not null default false;
 alter table attempts add column if not exists assisted boolean not null default false;
+alter table attempts add column if not exists breakdown jsonb;

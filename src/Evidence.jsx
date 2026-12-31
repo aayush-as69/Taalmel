@@ -53,7 +53,7 @@ export function Evidence({ id, frames, n, seek }) {
   }
   return (
     <>
-      <p className="balances">{f.state}</p>
+      <p className="balances">{msg(f.state)}</p>
       {id === 'delivery' ? (
         <p>
           {prefix.some((row) => row?.title.includes('Reply lost'))
@@ -96,17 +96,17 @@ export function Decisions({ id, keys, r, n, frames, branch }) {
                 story === 'Reply'
                   ? msg('Retry with new ID')
                   : story === 'Worker'
-                    ? 'Redeliver without deduplication'
-                    : 'Allow local writes',
+                    ? msg('Redeliver without deduplication')
+                    : msg('Allow local writes'),
               Repair:
                 story === 'Reply'
                   ? msg('Retry R17')
                   : story === 'Worker'
-                    ? 'Deduplicate on restart'
+                    ? msg('Deduplicate on restart')
                     : msg('Require authority'),
               Control: msg('Remove fault'),
               Conflict: msg('Change R17 payload'),
-              'Before commit': 'Crash before commit',
+              'Before commit': msg('Crash before commit'),
             }[label]
           }
         </button>

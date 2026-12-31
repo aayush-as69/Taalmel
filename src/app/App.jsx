@@ -39,7 +39,7 @@ function Lesson({ db, start }) {
         {state.error && (
           <div className="notice" role="alert">
             <AlertTriangle />
-            {state.error}
+            {msg(state.error)}
             <button className="link" onClick={() => act('reset')}>
               {msg('Open supported lesson')}
             </button>

@@ -149,15 +149,15 @@ export function OrderEditor({ state, act }) {
         {[...order].map((id, i) => {
           const action = actionAt(order, i)
           const disabled = order[i + 1] === id
-          const label = `Swap steps ${i + 1} and ${i + 2}`
-          const reason = `Buyer ${id} must check before finishing.`
+          const label = msg(`Swap steps ${i + 1} and ${i + 2}`)
+          const reason = msg(`Buyer ${id} must check before finishing.`)
           return (
             <Fragment key={i}>
               <div
                 className={`token ${id}`}
                 data-action={id + action}
                 role="group"
-                aria-label={`Turn ${i + 1}, ${id} ${action}`}
+                aria-label={`${msg('Turn ')}${i + 1}, ${id} ${action}`}
               >
                 <Buyer id={id} />
                 <span>{action}</span>

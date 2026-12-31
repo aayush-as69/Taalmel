@@ -211,3 +211,11 @@ html:lang(hi) .brand,
     display: none;
   }
 }
+@media print {
+  .labs .projection .answerKey {
+    display: block;
+  }
+  .labs:has(.projection) .skip-link {
+    display: none;
+  }
+}

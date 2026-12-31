@@ -6,16 +6,16 @@ Scope FULL on feature/taalmel-2-full, based on 27791ad. See [acceptance gaps](BU
 
 Used Linux, Node 24.22.3, Python 3.12.14 in a virtual environment, Playwright Chromium 161 and disposable databases. npm ci installed the original lockfile. The baseline had 45 Node tests, five Vitest tests and 17 Python tests. The initial browser run lacked its binary. The system browser blocked file access and a concurrent rebuild disrupted the original preview. After installing Playwright Chromium and isolating the preview, all 26 original browser checks passed.
 
-- `npm test` passed 50 Node tests and five Vitest tests. The five added Node tests include simulation replay, conflict handling and mastery boundaries.
+- `npm test` passed 54 Node tests and five Vitest tests. The nine added Node tests include simulation replay, conflict handling and mastery boundaries.
 - `python -m unittest discover -s tests/python -v` passed 21, including both possible victims, balanced duplicate rejection, aborted posting rejection and bounded retry exhaustion. The independent reference checker and ABBA replay also passed.
-- `npm run build` checked the recording digests and produced dist and portable/Taalmel.html. Development and preview server HTTP smoke checks passed. A plain Python HTTP server returned the same entry document for all 13 directory entries.
-- `npm run test:offline` used file URLs with networking disabled. It exercised local resume, an English-to-Hindi switch, a 10/10 Hindi challenge, projection and the ticket regression. The question catalogue check covers four prompt sets. Other text remains partly English.
+- `npm run build` checked the recording digests and produced dist and portable/Taalmel.html. Development and preview server HTTP smoke checks passed. A plain Python HTTP server returned the same entry document for all 15 directory entries.
+- `npm run test:offline` used file URLs with networking disabled. It exercised local resume, an English-to-Hindi switch, a 10/10 Hindi challenge, projection and the ticket regression. The question catalogue check covers ten prompt sets. Other text remains partly English.
 - `npm run test:classroom` passed one multi-step integration test. It uses two educators, separate classes, two learners and a nonmember. It covers ordered decisions, a fresh app instance, concurrent duplicate receipts, caps, forged scores, conflicting keys, manual release, feedback, scoped export, expired and revoked invitations, deletion and logout. The connected Chromium script uses a second browser context for the student.
 - The service and PostgreSQL were restarted locally. Existing synthetic submissions remained present. No real student information was collected.
 
 ### Integrated result
 
-105 tests passed, zero failed and zero skipped across Node (50), Vitest (5), Python unit tests (21), Chromium (28) and the Flask integration case (1). The final Chromium command was `npm run test:e2e -- --timeout=120000`. The original 90-state check kept its own timeout. Lint, formatting and the prompt catalogue check passed. The standalone walkthrough and connected browser script are additional checks outside that total. Axe A and AA checks ran on the landing page, modal, ticket, new lab directory, wait, cycle, ordered transfer, inventory challenge, teacher projection and populated dashboard. The classroom script also reloaded a saved prediction and followed the common mistake link.
+110 tests passed, zero failed and zero skipped across Node (54), Vitest (5), Python unit tests (21), Chromium (29) and the Flask integration case (1). The final Chromium command was `npm run test:e2e -- --timeout=120000`. The original 90-state check kept its own timeout. Lint, formatting and the prompt catalogue check passed. `npm run test:journeys` and `npm run test:connected` are additional checks outside that total. Axe A and AA checks ran on the landing page, modal, ticket, new lab directory, wait, cycle, ordered transfer, inventory challenge, teacher projection and populated dashboard. The classroom script also reloaded a saved prediction, followed the common mistake link and assigned the other variation in Hindi with a hint and manual release. `npm run test:parity` checked 5,130 scoring pairs. These checks are separate from the test count.
 
 ## Independent measurements
 
@@ -30,6 +30,8 @@ The following recordings were generated locally and checked again. Each count de
 | npm run verify:sqlite    | SQLite 3.53.1 WAL, snapshot, busy snapshot and single writer                             |    3 |
 
 ## Inspectable evidence
+
+The 320 px regression run caught header overflow after adding the language control. The control now lives in the compact menu. A stale English error assertion now checks both Hindi and English after a language switch. See full-landing-hi, full-ticket-hi, full-gap and full-network.
 
 The [screenshot directory](screenshots/) includes full-wait, full-cycle, full-ledger, full-inventory, full-reply, full-wal, full-challenge, full-ticket, full-projection and full-classroom. These are actual Chromium captures. The invitation is masked. New player checks include 320, 390, 768 and 1440 CSS pixels across both themes, with reduced motion. The narrow layout was adjusted to keep the turn counter together. Ticket reflow uses 200% equivalent emulation. These checks are not a complete device, locale and screen reader matrix.
 

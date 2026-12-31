@@ -1,3 +1,4 @@
+import { msg } from './locale'
 import { useState } from 'react'
 const levels = ['Read Uncommitted', 'Read Committed', 'Repeatable Read', 'Serializable']
 const explanations = {
@@ -92,7 +93,7 @@ export default function Inventory({ name, keys, branch, frames, n, t }) {
             (guess === yes
               ? t('Correct. ', 'सही। ')
               : t('Check the recorded value. ', 'रिकॉर्ड का मान देखें। '))}
-          {why}
+          {msg(why)}
         </p>
       )}
     </>

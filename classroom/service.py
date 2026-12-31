@@ -39,6 +39,27 @@ def create_app():
             db.execute((root / "classroom/001.sql").read_text())
 
     @app.cli.command()
+    def seed():
+        """Create a fresh fictional class in an isolated test database."""
+        with connect() as db:
+            if not db.info.dbname.endswith("_test"):
+                raise ValueError("Seed requires an isolated _test database")
+            prefix = secrets.token_hex(4)
+            for role in ("educator", "learner"):
+                name = role + "-" + prefix
+                pwd = secrets.token_urlsafe()
+                db.execute(
+                    "insert into users values(%s,%s,%s)",
+                    (name, generate_password_hash(pwd), role == "educator"),
+                )
+                print(name, pwd)
+            cid = db.execute(
+                "insert into classes(owner,title) values(%s,'Practice') returning id",
+                ("educator-" + prefix,),
+            ).fetchone()["id"]
+            db.execute("insert into members values(%s,%s)", (cid, "learner-" + prefix))
+
+    @app.cli.command()
     def educator():
         name = input("Educator username: ")
         password = getpass.getpass()
@@ -171,7 +192,7 @@ def create_app():
                     for task in tasks:
                         tid = task["id"]
                         task["work"] = db.execute(
-                            "select r.who,a.id,score,mastery,feedback,submitted,a.assisted from recipients r left join attempts a using(task,who) where r.task=%s and (%s or r.who=%s) order by a.id",
+                            "select r.who,a.id,score,mastery,feedback,submitted,a.assisted,a.breakdown from recipients r left join attempts a using(task,who) where r.task=%s and (%s or r.who=%s) order by a.id",
                             (tid, admin, u),
                         ).fetchall()
                         if admin:
@@ -210,7 +231,12 @@ def create_app():
                         if not admin:
                             if not task["released"]:
                                 for w in task["work"]:
-                                    for prop in ("mastery", "feedback", "score"):
+                                    for prop in (
+                                        "mastery",
+                                        "feedback",
+                                        "score",
+                                        "breakdown",
+                                    ):
                                         w.pop(prop, None)
                             task["draft"] = one(
                                 "select active,assisted, coalesce((select string_agg(choice,'' order by position) from decisions d where d.task=r.task and d.who=r.who and d.nonce=r.active),'') as answers from recipients r where task=%s and who=%s",
@@ -297,8 +323,18 @@ def create_app():
                     (tid, u),
                 )
                 score, passed = grade(task["content"], a)
+                matches = [
+                    int(x == y) for x, y in zip(a, task["content"][-1], strict=True)
+                ]
+                breakdown = dict(
+                    predict=2 * matches[0],
+                    diagnose=sum(matches[1:4]),
+                    repair=sum(matches[4:7]),
+                    transfer=sum(matches[7:]),
+                    missed=[i + 1 for i, x in enumerate(matches) if not x],
+                )
                 return one(
-                    "insert into attempts(task,who,nonce,answers,score,mastery,assisted) values(%s,%s,%s,%s,%s,%s,%s) returning id as receipt",
+                    "insert into attempts(task,who,nonce,answers,score,mastery,assisted,breakdown) values(%s,%s,%s,%s,%s,%s,%s,%s) returning id as receipt",
                     tid,
                     u,
                     key,
@@ -306,6 +342,7 @@ def create_app():
                     score,
                     passed,
                     task["assisted"],
+                    Jsonb(breakdown),
                 )
             cid = d.get("cid")
             if type(cid) != int or not one(
@@ -314,6 +351,23 @@ def create_app():
                 cid,
             ):
                 abort(403)
+            if op == "report":
+                after, limit = d.get("after", 0), d.get("limit", 25)
+                if (
+                    type(after) != int
+                    or after < 0
+                    or type(limit) != int
+                    or not 1 <= limit <= 100
+                ):
+                    abort(400)
+                rows = db.execute(
+                    "select a.id,a.task,a.who,a.score,a.mastery,a.assisted,a.submitted,t.lesson,t.variant from attempts a join tasks t on t.id=a.task where t.cid=%s and a.id>%s order by a.id limit %s",
+                    (cid, after, limit + 1),
+                ).fetchall()
+                return dict(
+                    rows=rows[:limit],
+                    next=rows[limit - 1]["id"] if len(rows) > limit else None,
+                )
             if op == "delete":
                 if d.get("confirm") != "DELETE":
                     abort(400)

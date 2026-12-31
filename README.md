@@ -40,7 +40,7 @@ Run `npm ci`, `npm run build`, then `npm run preview` and open `/labs`. Choose T
 
 [Setup and contracts](docs/PLATFORM.md) · [Verification](docs/VERIFICATION.md) · [Banking pilot](docs/BANK-PILOT.md) · [Open work](docs/BUILD-STATUS.md)
 
-The optional Flask service uses a dedicated PostgreSQL database. Keep this development build on synthetic data. Hindi coverage is partial. Simulations use fixed branches. The original ticket walkthrough follows.
+The optional Flask service uses a dedicated PostgreSQL database. Keep this development build on synthetic data. English and Hindi question sets cover five topics. Human language review is pending. Use `/simulation` to inject faults or replay saved decisions. Use `/challenge/last-ticket/v1` for ticket practice. The original ticket walkthrough follows.
 
 ## Quick start
 
