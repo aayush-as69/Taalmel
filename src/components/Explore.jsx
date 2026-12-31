@@ -1,4 +1,4 @@
-import { msg } from '../locale.js'
+import { hindiEnabled, msg } from '../locale.js'
 import { useState } from 'react'
 import { Lightbulb, Network, Table2, ChevronDown, CheckCheck, BookOpenCheck } from 'lucide-react'
 import { ORDERS, MODES, EDGES, getRun, findFailure, selectFrame } from '../engine/index.js'
@@ -131,16 +131,22 @@ function Search({ db, state, change }) {
   return (
     <div className="explore-body">
       <p>
-        {msg('Find the fewest swaps that cause an oversale under')}{' '}
-        <strong>{strategies[mode].toLowerCase()}</strong>
-        {msg('. Each line swaps two adjacent requests.')}
+        {hindiEnabled() ? (
+          <>
+            क्या <strong>“{strategies[mode]}”</strong> में एक ही टिकट दो बार बिक सकता है? अगर हाँ, तो इसके लिए
+            कम से कम कितनी बार अनुरोधों की जगह बदलनी होगी? हर रेखा दो पड़ोसी अनुरोधों की जगह बदलने का संकेत है।
+          </>
+        ) : (
+          <>
+            Find the fewest swaps that cause an oversale under{' '}
+            <strong>{strategies[mode].toLowerCase()}</strong>. Each line swaps two adjacent requests.
+          </>
+        )}
       </p>
       <Graph order={order} path={stage === 2 ? path : []} choose={change} />
       <ul className="sr">
         {EDGES.map(([a, b]) => (
-          <li key={a + b}>
-            {a} {msg('connects to')} {b}
-          </li>
+          <li key={a + b}>{hindiEnabled() ? `${a} और ${b} आपस में जुड़े हैं।` : `${a} connects to ${b}`}</li>
         ))}
       </ul>
       {stage > 0 && (
@@ -152,7 +158,9 @@ function Search({ db, state, change }) {
             </p>
           )}
           <p>
-            {msg('Checked')} {explored} {msg('of 6 orders using breadth-first search.')}
+            {hindiEnabled()
+              ? `ब्रेड्थ-फ़र्स्ट सर्च (BFS) से जाँचे गए क्रम · ${explored}/6`
+              : `Checked ${explored} of 6 orders using breadth-first search.`}
           </p>
         </div>
       )}
@@ -224,7 +232,9 @@ function Challenge({ db, open }) {
                     : who + msg(' made the first successful update. A’s later update changed no row.')}
                 </p>
                 <button className="link" onClick={() => open('ABBA', mode, turn)}>
-                  {msg('See')} {who} {msg('book on turn')} {turn}
+                  {hindiEnabled()
+                    ? `चरण ${turn} में ${who} की बुकिंग देखें`
+                    : `See ${who} book on turn ${turn}`}
                 </button>
               </div>
             )

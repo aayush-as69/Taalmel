@@ -1,4 +1,4 @@
-import { msg } from '../locale.js'
+import { hindiEnabled, msg } from '../locale.js'
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowLeftRight, ChevronDown, PencilLine, Undo2 } from 'lucide-react'
 import { ORDERS, swapOrder } from '../engine/index.js'
@@ -138,8 +138,13 @@ export function OrderEditor({ state, act }) {
           >
             <PencilLine />
             <span>
-              {msg('Build')}
-              <span className="long"> {msg('an order')}</span>
+              {hindiEnabled() ? (
+                msg('Build an order')
+              ) : (
+                <>
+                  Build<span className="long"> an order</span>
+                </>
+              )}
             </span>
           </button>
         </div>

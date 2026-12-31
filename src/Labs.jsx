@@ -31,7 +31,7 @@ const titles = [
 ]
 const hindi = [
   'दोनों खातों में पैसे हैं। लेन-देन क्यों रुके हैं?',
-  'लेन-देन में क्या दिखाई देता है?',
+  'स्टॉक बदलने पर A और B को क्या दिखता है?',
   'क्या ऑर्डर पूरा हुआ?',
   'स्नैपशॉट कब बदलता है?',
 ]
@@ -94,7 +94,7 @@ function Progress({ lesson, t }) {
             {t('Practice', 'अभ्यास')} · {needs.map(msg).join(', ')}
           </p>
         )}
-        <a href={href}>{t('Try again', 'फिर प्रयास करें')}</a>
+        <a href={href}>{t('Try again', 'फिर कोशिश करें')}</a>
         <ol>
           {history.map((entry, i) => (
             <li key={i}>
@@ -108,6 +108,128 @@ function Progress({ lesson, t }) {
     )
   })
 }
+// The final two questions introduce a different situation, even on the first form.
+function challengeHints(lesson, alternate, followUp, t) {
+  const start = msg('Separate the request from the committed change.')
+  switch (lesson) {
+    case 'inventory':
+      if (followUp) {
+        return [
+          t('Compare the first and second reads.', 'पहली और दूसरी बार दिखे नतीजों की तुलना करें।'),
+          alternate
+            ? t('When does P1 change from 5 to 3?', 'P1 की गिनती 5 से 3 कब होती है?')
+            : t('When is the new matching row committed?', 'खोज से मेल खाने वाली नई पंक्ति कब कमिट हुई?'),
+          t(
+            'In PostgreSQL, Read Committed takes a fresh snapshot for each query. Repeatable Read keeps the earlier view within the transaction.',
+            'PostgreSQL में Read Committed हर बार खोज करने पर नया स्नैपशॉट लेता है। Repeatable Read में उसी लेन-देन के दौरान पहले वाली तस्वीर दिखती रहती है।',
+          ),
+        ]
+      }
+      if (alternate) {
+        return [
+          t('Count the free spaces before either booking.', 'पहली बुकिंग से पहले कितनी जगहें खाली थीं?'),
+          t(
+            'How many spaces could each person see? Add up the spaces they want to book.',
+            'दोनों कर्मचारियों को कितनी जगह खाली दिखी थी? अब सोचिए, दोनों की बुकिंग मिलाकर कितनी जगह चाहिए।',
+          ),
+          t(
+            'Separate rows still share one capacity limit. After 40001, repeat the entire transaction and count the free spaces again.',
+            'बुकिंग अलग-अलग पंक्तियों में हैं, लेकिन जगह दोनों के लिए एक ही है। 40001 आने पर पूरा लेन-देन फिर शुरू करें और खाली जगहें दोबारा गिनें।',
+          ),
+        ]
+      }
+      return [
+        start,
+        msg('Check B’s read before A rolls back.'),
+        msg('At Read Uncommitted InnoDB can return a value that is later rolled back.'),
+      ]
+    case 'delivery':
+      if (followUp) {
+        return [
+          t(
+            'Separate saving the change from sending the acknowledgement.',
+            'बदलाव सहेजना और उसकी पुष्टि (ACK) भेजना दो अलग काम हैं।',
+          ),
+          t(
+            'Did the worker stop before or after the commit?',
+            'वर्कर ने कमिट करने से पहले काम करना बंद किया या बाद में?',
+          ),
+          t(
+            'The queue may send the same message again. Check whether the message ID was saved with the change.',
+            'कतार वही संदेश फिर भेज सकती है। देखें कि बदलाव के साथ संदेश की आईडी सहेजी गई थी या नहीं।',
+          ),
+        ]
+      }
+      if (alternate) {
+        return [
+          t(
+            'Start with the last stock count the two servers shared.',
+            'संपर्क टूटने से ठीक पहले दोनों सर्वर पर कितनी चीज़ें बची दिख रही थीं?',
+          ),
+          t(
+            'Compare the stock on the main server and the replica after disconnection.',
+            'संपर्क टूटने के बाद मुख्य सर्वर और उसकी कॉपी पर कितनी चीज़ें बची दिख रही हैं?',
+          ),
+          t(
+            'A replica can miss a sale while disconnected. Consider what happens if only the main server can approve orders.',
+            'संपर्क टूटने पर कॉपी में नई बिक्री की जानकारी छूट सकती है। सोचिए, अगर सिर्फ़ मुख्य सर्वर ही ऑर्डर मंज़ूर कर सके तो क्या होगा।',
+          ),
+        ]
+      }
+      return [
+        start,
+        msg('Check the original request ID in the store.'),
+        msg('Store the ID, effect and receipt together. Reuse the ID for a retry.'),
+      ]
+    case 'sqlite-wal':
+      if (alternate !== followUp) {
+        return [
+          t('Look for the transaction writing now.', 'अभी कौन-सा लेन-देन लिख रहा है?'),
+          t(
+            'Who holds the write lock, and when is it released?',
+            'लिखने का लॉक किसके पास है और वह कब छूटेगा?',
+          ),
+          t(
+            'WAL allows readers alongside one writer. Once the lock is released, retry within a limit.',
+            'WAL में एक समय पर एक ही लेन-देन लिख सकता है। इस बीच दूसरे पढ़ सकते हैं। लॉक छूटने पर फिर कोशिश करें, लेकिन कोशिशों की एक सीमा रखें।',
+          ),
+        ]
+      }
+      return [
+        t(
+          'Compare the number A saw with the number B saved.',
+          'A को दिखी गिनती और B की सहेजी हुई गिनती की तुलना करें।',
+        ),
+        msg('Find the point where A ends the transaction.'),
+        msg(
+          'A new transaction can see the commit. An old snapshot cannot be upgraded after another writer commits.',
+        ),
+      ]
+    case 'last-ticket':
+      return [
+        start,
+        msg('Check when B reads the seat count.'),
+        alternate && !followUp
+          ? t(
+              'With a locking read, B can ask before A finishes but must wait for the lock.',
+              'लॉक लेकर पढ़ते समय B पहले अनुरोध कर सकता है, लेकिन गिनती जानने के लिए A का लॉक छूटने तक इंतज़ार करना पड़ेगा।',
+            )
+          : followUp && alternate
+            ? t(
+                'In AABB both of A’s turns come before B’s first check.',
+                'AABB में B की पहली जाँच से पहले A की दोनों बारियाँ पूरी हो जाती हैं।',
+              )
+            : msg('A receipt must follow a successful guarded change.'),
+      ]
+    case 'transfers':
+      return [
+        t('Find out who already holds each lock.', 'पहले देखें कि किस खाते का लॉक किसके पास है।'),
+        msg('Draw an arrow from each waiter to the current holder.'),
+        msg('One arrow still lets the holder proceed. A closed loop prevents progress.'),
+      ]
+  }
+}
+
 function Challenge({ t }) {
   const alternate = params.get('case') === 'm7',
     slot = alternate ? id + '-m7' : id
@@ -120,6 +242,7 @@ function Challenge({ t }) {
     [hint, h] = useState(() => Number(get('hint' + slot)) || 0),
     [history, keep] = useState(() => (Array.isArray(get(slot)) ? get(slot) : []))
   const result = grade(q[10], a)
+  const followUp = a.length === 7 || a.length === 8
   function answer(x) {
     const next = a + x
     save('draft' + slot, next)
@@ -154,7 +277,12 @@ function Challenge({ t }) {
       <strong>
         {msg('Challenge ·')} {msg(id)} · {a.length}/9
       </strong>
-      <h2>{q[0]}</h2>
+      <h2>{followUp ? t(`Question ${a.length + 1} of 9`, `सवाल ${a.length + 1} / 9`) : q[0]}</h2>
+      {a.length === 8 && !hindiEnabled() && (
+        <p className="previous-case">
+          <strong>Previous question</strong> · {q[8]}
+        </p>
+      )}
       {a.length < 9 ? (
         <>
           <p>{q[a.length + 1]}</p>
@@ -170,37 +298,7 @@ function Challenge({ t }) {
           >
             {msg('Hint')}
           </button>
-          {hint > 0 && (
-            <p>
-              {
-                [
-                  msg('Separate the request from the committed change.'),
-                  {
-                    'last-ticket': msg('Check when B reads the seat count.'),
-                    transfers: msg('Draw an arrow from each waiter to the current holder.'),
-                    inventory: msg('Check B’s read before A rolls back.'),
-                    delivery: msg('Check the original request ID in the store.'),
-                    'sqlite-wal': msg('Find the point where A ends the transaction.'),
-                  }[id],
-                  {
-                    'last-ticket': msg('A receipt must follow a successful guarded change.'),
-                    transfers: msg(
-                      'One arrow still lets the holder proceed. A closed loop prevents progress.',
-                    ),
-                    inventory: msg(
-                      'At Read Uncommitted InnoDB can return a value that is later rolled back.',
-                    ),
-                    delivery: msg(
-                      'Store the ID, effect and receipt together. Reuse the ID for a retry.',
-                    ),
-                    'sqlite-wal': msg(
-                      'A new transaction can see the commit. An old snapshot cannot be upgraded after another writer commits.',
-                    ),
-                  }[id],
-                ][hint - 1]
-              }
-            </p>
-          )}
+          {hint > 0 && <p role="status">{challengeHints(id, alternate, followUp, t)[hint - 1]}</p>}
         </>
       ) : (
         <>
@@ -360,7 +458,7 @@ function Player({ t }) {
   return (
     <>
       <label>
-        {t('Scenario', 'प्रयोग')}{' '}
+        {t('Scenario', 'उदाहरण चुनें')}{' '}
         <select
           value={r}
           onChange={(e) => {
@@ -425,9 +523,14 @@ function Player({ t }) {
           n={n}
           seek={seek}
           label={
-            id === 'delivery'
-              ? msg('Simulated · one intent, atomic store')
-              : msg('Recorded · committed state')
+            id !== 'delivery'
+              ? msg('Recorded · committed state')
+              : keys[r].startsWith('Partition · ')
+                ? t(
+                    'Simulated · compare orders on both sides of the partition',
+                    'सिमुलेशन · संपर्क टूटने पर दोनों तरफ़ के ऑर्डर देखें।',
+                  )
+                : msg('Simulated · one intent, atomic store')
           }
         />
         {other && (
@@ -580,7 +683,10 @@ export default function Labs() {
           <h1>
             {mode === 'teach'
               ? msg('Project a question')
-              : t('Find the failure. Prove the fix.', 'गलती खोजें। सुधार साबित करें।')}
+              : t(
+                  'Find the failure. Prove the fix.',
+                  'देखें कहाँ गड़बड़ी हुई। फिर जाँचें कि आपका तरीका काम करता है या नहीं।',
+                )}
           </h1>
           {mode === 'teach' && <Projection catalog={t(questions, translated)} />}
           {mode !== 'teach' &&

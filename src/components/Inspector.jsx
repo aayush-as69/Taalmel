@@ -1,6 +1,6 @@
-import { msg } from '../locale.js'
+import { hindiEnabled, msg } from '../locale.js'
 import { ChevronsRight, ChevronDown, CodeXml, LockKeyhole, FileText } from 'lucide-react'
-import { explainEvent, describe, effect, strategies } from '../lessons/ticket.js'
+import { explainEvent, describe, effect, strategies, hindiRequest } from '../lessons/ticket.js'
 import { selectFrame } from '../engine/index.js'
 import { Buyer } from './Art.jsx'
 
@@ -16,7 +16,9 @@ export function Difference({ run, plain, difference, state, act }) {
     <div className="delta">
       {difference && (
         <button className="link" onClick={() => act('seek', { step: difference })}>
-          {msg('First difference at turn')} {difference}
+          {hindiEnabled()
+            ? `पहला अंतर चरण ${difference} में दिखता है`
+            : `First difference at turn ${difference}`}
         </button>
       )}
       <p>{message}</p>
@@ -47,8 +49,15 @@ export default function Inspector({ run, state, act }) {
           <>
             <div className="between">
               <h3>
-                {msg('Turn')} {step} {msg('· Buyer')} {current.requested[0]} {msg('requests')}{' '}
-                {msg(current.requested[1] === 'check' ? 'a stock check' : 'checkout')}
+                {msg('Turn')} {step}{' '}
+                {hindiEnabled() ? (
+                  '· खरीदार ' + hindiRequest(current.requested)
+                ) : (
+                  <>
+                    · Buyer {current.requested[0]} requests{' '}
+                    {current.requested[1] === 'check' ? 'a stock check' : 'checkout'}
+                  </>
+                )}
               </h3>
               {current.buyers[current.requested[0]].waitingFor && <LockKeyhole />}
             </div>

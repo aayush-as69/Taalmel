@@ -1,4 +1,4 @@
-import { msg } from '../locale.js'
+import { hindiEnabled, msg } from '../locale.js'
 import {
   BookOpen,
   LockKeyhole,
@@ -18,7 +18,7 @@ import {
   Hourglass,
 } from 'lucide-react'
 import { MODES, selectFrame } from '../engine/index.js'
-import { buyers, describe, effect, strategies } from '../lessons/ticket.js'
+import { buyers, describe, effect, strategies, hindiRequest } from '../lessons/ticket.js'
 
 const icons = { plain: BookOpen, lock: LockKeyhole, guard: ShieldCheck }
 const statusIcon = {
@@ -39,7 +39,7 @@ function Lane({ id, frame, shown }) {
     <td className={'lane ' + id}>
       {who === id && (
         <span className="sr">
-          {id} {msg('requests')} {action}.{' '}
+          {hindiEnabled() ? hindiRequest(frame.requested) : `${id} requests ${action}.`}{' '}
         </span>
       )}
       {!shown && who === id ? (
@@ -162,7 +162,9 @@ export function Timeline({ run, state, act, difference }) {
       </div>
       <table className="trace">
         <caption className="sr">
-          {msg('Buyer requests, actual events and committed inventory for')} {state.order}
+          {hindiEnabled()
+            ? `क्रम ${state.order} · खरीदारों ने क्या माँगा, असल में क्या हुआ और हर कमिट के बाद कितने टिकट बचे`
+            : `Buyer requests, actual events and committed inventory for ${state.order}`}
         </caption>
         <thead>
           <tr>
@@ -194,11 +196,18 @@ export function Timeline({ run, state, act, difference }) {
                 <th scope="row">
                   <button
                     className="turn"
-                    title={shown ? msg('Inspect turn ') + (i + 1) : msg('Advance to turn ') + (i + 1)}
+                    title={
+                      hindiEnabled()
+                        ? `चरण ${i + 1} ${shown ? 'देखें' : 'पर जाएँ'}`
+                        : shown
+                          ? 'Inspect turn ' + (i + 1)
+                          : 'Advance to turn ' + (i + 1)
+                    }
                     aria-current={step === i + 1 ? 'step' : undefined}
                     onClick={() => act('seek', { step: i + 1 })}
                   >
-                    <b className="sr">{msg('Go to turn')}</b> <span>{i + 1}</span>{' '}
+                    <b className="sr">{hindiEnabled() ? 'चरण' : 'Go to turn'}</b> <span>{i + 1}</span>{' '}
+                    {hindiEnabled() && <b className="sr">पर जाएँ </b>}
                     {shown && (
                       <small className={frame.requested[0]}>
                         {frame.requested[0]} {msg(frame.requested[1])}
@@ -221,8 +230,11 @@ export function Timeline({ run, state, act, difference }) {
       <Transport state={state} act={act} />
       <div className="sr" role="status" aria-live="polite" aria-atomic="true">
         {strategies[mode]} {state.order}
-        {msg('. Turn')} {step} {msg('of 4.')} {current.events.map(describe).join(' ')}{' '}
-        {current.remaining} {msg('left.')} {current.confirmed.length} {msg('booked.')}
+        {hindiEnabled() ? `। कुल 4 में से चरण ${step}।` : `. Turn ${step} of 4.`}{' '}
+        {current.events.map(describe).join(' ')}{' '}
+        {hindiEnabled()
+          ? `बचे हुए टिकटों की संख्या ${current.remaining}। पक्की बुकिंग की संख्या ${current.confirmed.length}।`
+          : `${current.remaining} left. ${current.confirmed.length} booked.`}
       </div>
     </section>
   )

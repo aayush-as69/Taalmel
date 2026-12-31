@@ -1,6 +1,6 @@
 # Hindi review · हिन्दी भाषा समीक्षा
 
-**Status** — Awaiting independent review. No sign-off has been recorded.
+**Status** — The AI language review covered the interface, practice questions and feedback. Human review began against `54b2140`. The reviewer approved revised banking items 5 (`transfers/k4/2`) and 6 (`transfers/m7/3`). Full sign-off remains pending.
 
 Run `python scripts/review.py > Hindi-review.csv` in a UTF-8 terminal. The sheet pairs the ten assessment forms and interface catalogue without including answer keys. Keep one copy with the Git revision being reviewed. Mark each row **Accept** or **Revise**. Write the proposed wording and the reason for every revision. Leave unchecked rows blank.
 

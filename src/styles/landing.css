@@ -3,7 +3,7 @@
   --content: min(90.5%, 1376px);
   --home-edge: var(--blue-edge);
   --inset: 0 6px 22px #09275908;
-  --home-font: Inter, system-ui, sans-serif;
+  --home-font: Inter, Devanagari, system-ui, sans-serif;
   color: var(--ink);
   background: var(--paper);
 }
@@ -216,6 +216,9 @@
     transform 0.2s,
     box-shadow 0.2s;
   white-space: nowrap;
+}
+html:lang(hi) .landing .home-actions :is(.btn, .link) {
+  white-space: normal;
 }
 .home-actions .btn.primary {
   color: white;

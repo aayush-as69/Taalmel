@@ -1,5 +1,5 @@
 import Language from '../Language.jsx'
-import { msg } from '../locale.js'
+import { hindiEnabled, msg } from '../locale.js'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Copy, Share2, Moon, Sun, Database, Download, X, Check, Ticket } from 'lucide-react'
 import { exportName, exportReplay, replayPath } from '../engine/index.js'
@@ -66,8 +66,13 @@ function Share({ state, db, onDismiss }) {
   return (
     <Dialog title={msg('Share replay')} onDismiss={onDismiss}>
       <p>
-        {msg('Open')} {state.order} {msg('at turn')} {state.step}{' '}
-        {msg('of 4. Predictions stay private.')}
+        {hindiEnabled() ? (
+          `${state.order} का रीप्ले चरण ${state.step}/4 पर खोलें। आपका अनुमान साझा नहीं होगा।`
+        ) : (
+          <>
+            Open {state.order} at turn {state.step} of 4. Predictions stay private.
+          </>
+        )}
       </p>
       {local && (
         <p>
@@ -176,8 +181,13 @@ export function Header({ db, state, act }) {
                 }}
               >
                 <Share2 />
-                {msg('Share')}
-                <span className="long"> {msg('replay')}</span>
+                {hindiEnabled() ? (
+                  msg('Share replay')
+                ) : (
+                  <>
+                    Share<span className="long"> replay</span>
+                  </>
+                )}
               </button>
             )}
           </div>

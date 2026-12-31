@@ -1,4 +1,4 @@
-import { msg } from '../locale.js'
+import { hindiEnabled, msg } from '../locale.js'
 import {
   Lightbulb,
   Ticket,
@@ -67,9 +67,16 @@ export function Prediction({ state, act, frame }) {
           <p>{msg(detail)}</p>
           {complete && prediction !== null && (
             <p className="answer">
-              {correct ? msg('Correct.') : msg('You predicted ') + prediction + '.'}{' '}
-              {frame.confirmed.length} {msg(frame.confirmed.length === 1 ? 'booking' : 'bookings')}{' '}
-              {msg('went through.')}
+              {correct
+                ? msg('Correct.')
+                : hindiEnabled()
+                  ? `आपका अनुमान था कि ${prediction === 1 ? 'एक बुकिंग होगी' : 'दो बुकिंग होंगी'}।`
+                  : `You predicted ${prediction}.`}{' '}
+              {hindiEnabled()
+                ? frame.confirmed.length === 1
+                  ? '1 बुकिंग पक्की हुई।'
+                  : '2 बुकिंग पक्की हुईं।'
+                : `${frame.confirmed.length} ${frame.confirmed.length === 1 ? 'booking' : 'bookings'} went through.`}
             </p>
           )}
           {complete && (
@@ -118,7 +125,11 @@ export function Ledger({ frame }) {
                 {buyer.waitingFor ? (
                   <>
                     <LockKeyhole />{' '}
-                    {buyer.queued ? msg('Queued') : msg('Waiting for ') + buyer.waitingFor}
+                    {buyer.queued
+                      ? msg('Queued')
+                      : hindiEnabled()
+                        ? `${buyer.waitingFor} का इंतज़ार है`
+                        : 'Waiting for ' + buyer.waitingFor}
                   </>
                 ) : buyer.seen == null ? (
                   msg('No read yet')

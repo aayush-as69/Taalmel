@@ -1,4 +1,4 @@
-import { msg } from '../locale.js'
+import { hindiEnabled, msg } from '../locale.js'
 import { useState } from 'react'
 import { ArrowRight, ChevronDown, CodeXml, Database, TriangleAlert } from 'lucide-react'
 import { ORDERS, MODES, getRun, selectFrame } from '../engine/index.js'
@@ -71,7 +71,11 @@ function Comparison({ db, order, mode, openLab }) {
       <ResultArt mode={mode} confirmed={frame.confirmed} />
       <h3>
         <button
-          title={msg('Open ') + strategies[mode] + msg(' in the lab')}
+          title={
+            hindiEnabled()
+              ? `“${strategies[mode]}” को प्रयोग में खोलें`
+              : `Open ${strategies[mode]} in the lab`
+          }
           onClick={() => openLab(order, mode, 4)}
         >
           {strategies[mode]}
@@ -135,7 +139,13 @@ export default function Experiment({ db, openLab, order, setOrder }) {
           </span>
         </label>
         <div className="sr" role="status">
-          {order}. {MODES.map((mode, i) => strategies[mode] + ' bookings: ' + winners[i]).join('. ')}
+          {hindiEnabled() ? (
+            `${order}। ${MODES.map((mode, i) => `${strategies[mode]} में ${winners[i].replace(' + ', ' और ')} को टिकट मिला।`).join(' ')}`
+          ) : (
+            <>
+              {order}. {MODES.map((mode, i) => strategies[mode] + ' bookings: ' + winners[i]).join('. ')}
+            </>
+          )}
         </div>
         <div className="comparison-grid">
           {MODES.map((mode) => (

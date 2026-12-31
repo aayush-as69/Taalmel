@@ -31,7 +31,11 @@ export function Replay({ id, run, n, keys, data, restore }) {
         href={'data:application/json;charset=utf-8,' + encodeURIComponent(encode(run, n))}
         download={id + '-v1.json'}
       >
-        {msg('Download')} {msg(source)} {msg('replay')}
+        {hindiEnabled()
+          ? id === 'delivery'
+            ? 'सिमुलेशन का रीप्ले डाउनलोड करें'
+            : 'रिकॉर्ड किया गया रीप्ले डाउनलोड करें'
+          : `Download ${source} replay`}
       </a>
       <label>
         {msg('Open replay')} <input type="file" accept=".json" onChange={load} />
@@ -85,10 +89,10 @@ export function Projection({ catalog }) {
       </button>
       <button onClick={() => reveal(0)}>{msg('Reset')}</button>
       <button aria-pressed={solutions} onClick={() => show(!solutions)}>
-        {hi ? 'शिक्षक उत्तर कुंजी' : 'Instructor answer key'}
+        {hi ? 'शिक्षक के लिए सही जवाब' : 'Instructor answer key'}
       </button>
       <button onClick={() => window.print()}>
-        {solutions ? (hi ? 'उत्तर प्रिंट करें' : 'Print answers') : msg('Print questions')}
+        {solutions ? (hi ? 'जवाब प्रिंट करें' : 'Print answers') : msg('Print questions')}
       </button>
       {solutions ? (
         <ol className="answerKey">
