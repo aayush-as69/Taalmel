@@ -1,10 +1,23 @@
-# Local platform guide
+# Platform reference
+
+[Documentation](README.md) · [Build instructions](DEVELOPMENT.md) · [Teaching guide](TEACH.md)
 
 ## Practice
 
-Use Node 24 with npm. Run `npm ci`, `npm run build` and `npm run preview`. Navigate to `/labs` or open `portable/Taalmel.html` directly. The original ticket experiment opens from the home screen. Offline links use `?page=lab/transfers/v1&run=0&step=3`. For hosted links use `/lab/transfers/v1?run=0&step=3`. The four new lesson IDs are `transfers`, `inventory`, `delivery` and `sqlite-wal`. Replace `lab` with `challenge` and omit the query for practice. The ticket challenge uses `/challenge/last-ticket/v1`. Each challenge also has a second form at `?case=m7`. In the standalone file append `&case=m7` to its page query.
+[Build the app](DEVELOPMENT.md#build-an-offline-copy) before testing these routes. Use the server path after the origin or append the offline query to `Taalmel.html`.
 
-Serve the contents of dist at the site root. Pass through assets, API requests and real directory entries before any SPA rewrite. Preserve queries. The connected deployment serves dist and the API from one origin. Offline practice does not submit results. The classroom screen on a static host requires a connected server.
+| Destination         | Server path                                       | Offline query                          |
+| ------------------- | ------------------------------------------------- | -------------------------------------- |
+| Lab menu            | `/labs`                                           | `?page=labs`                           |
+| Ticket wait         | `/lab/last-ticket/v1?order=ABAB&mode=lock&step=2` | `?order=ABAB&mode=lock&step=2`         |
+| Transfer wait       | `/lab/transfers/v1?run=0&step=3`                  | `?page=lab/transfers/v1&run=0&step=3`  |
+| Alternate challenge | `/challenge/inventory/v1?case=m7`                 | `?page=challenge/inventory/v1&case=m7` |
+| Delivery simulator  | `/simulation`                                     | `?page=simulation`                     |
+| Teacher projection  | `/teach`                                          | `?page=teach`                          |
+
+Challenge IDs are `last-ticket`, `transfers`, `inventory`, `delivery` and `sqlite-wal`. Omit the case parameter for the initial questions. Ticket orders use two As and two Bs. Modes are `plain`, `lock` and `guard`. Steps range from 0 to 4.
+
+Serve the contents of `dist/` at the site root. Pass through assets, API requests and real directory entries before any SPA rewrite. Preserve queries. The connected deployment serves dist and the API from one origin. Offline practice does not submit results. The classroom screen on a static host requires a connected server.
 
 ### Exercise sequence
 
@@ -54,7 +67,15 @@ Transfers use two transactions and a third observer. A future issues the blocked
 
 ## Classroom
 
-Use a separate empty PostgreSQL database starting with classroom_ and a dedicated owner. The integration test requires the DSN to end in _test. The application does not load .env automatically. Set variables in the server process only.
+For local testing only, [build the frontend](DEVELOPMENT.md#build-an-offline-copy), install Python 3.12 and PostgreSQL 16, then prepare a Python environment from the repository root. You can reuse the environment from the recording section. The classroom does not require MySQL.
+
+```sh
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r classroom/requirements.txt
+```
+
+Use a separate empty PostgreSQL database starting with `classroom_` and a dedicated owner. The integration test requires the DSN to end in `_test`. The application does not load .env automatically. Set variables in the server process only.
 
 ```sh
 export CLASS_DSN='host=localhost dbname=classroom_test'
@@ -66,7 +87,7 @@ flask --app classroom.service run --port 5099
 
 Visit http://127.0.0.1:5099/classroom. In another terminal with the same environment run `npm run test:classroom` for the migration and API suite, then `node scripts/connected.mjs` for separate teacher and learner contexts with generated credentials. This creates synthetic records. Restart the server with the same database for persistence. Keep LOCAL_HTTP unset outside loopback. The Flask development server is for local testing. The shared rate limiter requires the latest schema.
 
-Run `flask --app classroom.service seed` only in an isolated database ending in _test. It creates an educator and a learner with generated credentials and prints them in the local terminal. Do not redirect that output to shared logs. After each schema change run migrate again.
+Run `flask --app classroom.service seed` only in an isolated database ending in `_test`. It creates an educator and a learner with generated credentials and prints them in the local terminal. Do not redirect that output to shared logs. After each schema change run migrate again.
 
 From the teacher view choose the initial or transfer case, language, hint availability and result release. An assignment link opens `/assignment/<id>` after sign-in. The server stores the selected translations, key and rubric inputs. The same learner can return after an interruption. To review progression, publish the other variation in the same class. The comparison uses first scores from learners present in both tasks. A hint removes that attempt from the independent prediction denominator. Manual release hides scores, breakdown and comments from the learner. The teacher can also inspect the most common missed decision and open a public checkpoint with no class information in its URL.
 
