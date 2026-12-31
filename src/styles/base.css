@@ -50,13 +50,14 @@
   --bad: #a32c16;
   --rust: #fff1ea;
   --shadow: 0 2px 4px #22395505, 0 4px 16px #22395504;
-  --heading: Manrope, Inter, sans-serif;
-  --mono: Plex, monospace;
+  --heading: Manrope, Inter, Devanagari, sans-serif;
+  --mono: Plex, Devanagari, monospace;
   --radius: 18px;
   --space: 24px;
   color-scheme: light;
   font:
     400 16px/1.5 Inter,
+    Devanagari,
     system-ui,
     sans-serif;
   color: var(--ink);

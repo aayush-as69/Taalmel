@@ -1,6 +1,5 @@
 import { Rubric } from './Rubric'
-import { formatDate } from './locale'
-import { msg } from './locale.js'
+import { formatDate, msg } from './locale.js'
 import { useState, useEffect } from 'react'
 async function api(op, data = {}) {
   const response = await fetch('/api/v1/' + op, {
@@ -17,6 +16,10 @@ async function api(op, data = {}) {
     503: 'Classroom temporarily unavailable. Try again later.',
   }[response.status]
   if (reason) throw Error(reason)
+  if (response.status === 401 && op === 'login')
+    throw Error('Sign-in failed. Check your username and password.')
+  if (response.status === 409 && op === 'register')
+    throw Error('Could not create account. Try a different username.')
   if (!response.ok)
     throw Error(
       response.status === 401
@@ -31,7 +34,8 @@ function Attempt({ task, run, hi }) {
   const [alternate, swap] = useState(false)
   const [initial] = useState(hi)
   const useHindi = (alternate !== (initial !== hi)) !== (task.language === 'hi')
-  const q = useHindi && task.hindi ? task.hindi : task.questions
+  const inHindi = useHindi && Boolean(task.hindi)
+  const q = inHindi ? task.hindi : task.questions
   const [answers, set] = useState(task.draft.answers),
     [busy, lock] = useState(false),
     [error, fail] = useState(''),
@@ -52,10 +56,15 @@ function Attempt({ task, run, hi }) {
     <div>
       <p role="status">{error && msg(error) + ' · ' + msg('Reload to recover saved answers.')}</p>
       <button onClick={() => swap(!alternate)}>{useHindi ? 'English questions' : 'हिन्दी में प्रश्न'}</button>
-      <p>{q[0]}</p>
+      {(answers.length < 7 || answers.length === 9) && <p lang={inHindi ? 'hi' : 'en'}>{q[0]}</p>}
+      {answers.length === 8 && !inHindi && (
+        <p className="previous-case" lang="en">
+          <strong>Previous question</strong> · {q[8]}
+        </p>
+      )}
       {answers.length < 9 ? (
         <>
-          <p>{q[answers.length + 1]}</p>
+          <p lang={inHindi ? 'hi' : 'en'}>{q[answers.length + 1]}</p>
           {task.hints &&
             (task.draft.assisted ? (
               <p>
@@ -85,7 +94,13 @@ export default function Classroom({ hi, assignment }) {
   useEffect(() => {
     api('home')
       .then(set)
-      .catch(() => m('Sign in with a connected classroom server.'))
+      .catch((e) =>
+        m(
+          e.message === 'Sign in again'
+            ? 'Sign in with a connected classroom server.'
+            : 'Classroom temporarily unavailable. Try again later.',
+        ),
+      )
   }, [])
   async function run(op, d) {
     try {
@@ -125,7 +140,7 @@ export default function Classroom({ hi, assignment }) {
             type={k === 'password' ? 'password' : 'text'}
           />
         ))}
-        <button>{msg(op)}</button>
+        <button>{msg(hi && op === 'feedback' ? 'Save feedback' : op)}</button>
       </form>
     )
   }
@@ -155,13 +170,13 @@ export default function Classroom({ hi, assignment }) {
                   <>
                     {['invite', 'revoke', 'export', 'archive'].map((op) => (
                       <button
-                        key={msg(op)}
+                        key={op}
                         onClick={() => {
                           if (op !== 'archive' || confirm(msg('Hide class and keep all records?')))
                             run(op, { cid })
                         }}
                       >
-                        {msg(op)}
+                        {msg(hi && op === 'invite' ? 'Create invitation code' : op)}
                       </button>
                     ))}
                     <button

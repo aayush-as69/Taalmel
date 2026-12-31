@@ -1,4 +1,4 @@
-import { msg } from './locale.js'
+import { hindiEnabled, msg } from './locale.js'
 function Actor({ name }) {
   return <b className={'actor actor' + name}>{name}</b>
 }
@@ -19,7 +19,9 @@ export function Evidence({ id, frames, n, seek }) {
             >
               <Actor name={a} /> → <Actor name={b} />{' '}
               <span>
-                {a} {msg('waits for')} {b} {msg('on')} {account}
+                {hindiEnabled()
+                  ? `खाता ${account} अभी ${b} ने लॉक कर रखा है। ${a} को इंतज़ार है कि ${b} लॉक छोड़े।`
+                  : `${a} waits for ${b} on ${account}`}
               </span>
             </button>
           )
@@ -54,6 +56,20 @@ export function Evidence({ id, frames, n, seek }) {
   return (
     <>
       <p className="balances">{msg(f.state)}</p>
+      {id === 'sqlite-wal' && f.title === 'SQLITE_BUSY_SNAPSHOT 517' && (
+        <p>
+          {hindiEnabled()
+            ? 'A को अब भी पुरानी गिनती दिख रही है। इसलिए SQLite ने बदलाव रोक दिया।'
+            : 'A still sees an older stock count, so SQLite stopped the write.'}
+        </p>
+      )}
+      {id === 'sqlite-wal' && f.title === 'SQLITE_BUSY 5' && (
+        <p>
+          {hindiEnabled()
+            ? 'A अभी लिख रहा है। B को लिखने के लिए A का लॉक छूटने तक इंतज़ार करना होगा।'
+            : 'A is still writing. B must wait for A to release the write lock.'}
+        </p>
+      )}
       {id === 'delivery' ? (
         <p>
           {prefix.some((row) => row?.title.includes('Reply lost'))

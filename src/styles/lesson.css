@@ -268,7 +268,7 @@ table {
 }
 .trace td.lane {
   position: relative;
-  font-family: Inter, sans-serif;
+  font-family: Inter, Devanagari, sans-serif;
 }
 .trace td.lane:nth-child(2):after,
 .trace td.lane:nth-child(3):after {
@@ -294,6 +294,7 @@ table {
   white-space: nowrap;
   font:
     550 0.67rem Inter,
+    Devanagari,
     sans-serif;
   line-height: 1.1;
   color: var(--actor);

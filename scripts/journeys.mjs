@@ -46,7 +46,7 @@ try {
   await shot('landing-hi')
   await page.goto(root + '?page=challenge/transfers/v1&case=m7')
   for (const a of '010110111') await click(a === '1' ? 'हाँ' : 'नहीं')
-  await page.getByText(/10\/10 · दक्ष/).waitFor()
+  await page.getByText(/10\/10 · लक्ष्य पूरा हुआ/).waitFor()
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()

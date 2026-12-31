@@ -49,7 +49,7 @@ try {
     if (name === 'challenge') {
       for (const a of '110110101')
         await page.getByRole('button', { name: a === '1' ? 'हाँ' : 'नहीं', exact: true }).click()
-      await page.getByText(/10\/10 · दक्ष/).waitFor()
+      await page.getByText(/10\/10 · लक्ष्य पूरा हुआ/).waitFor()
     }
     console.log(name)
   }
