@@ -1,6 +1,10 @@
-# Taalmel 2.0 · local verification
+# Taalmel 2.0 · verification
 
-Scope FULL on feature/taalmel-2-full, based on 27791ad. See [acceptance gaps](BUILD-STATUS.md). This is a local engineering record. No hosted CI result, classroom deployment, student pilot or human translation review is claimed.
+Scope FULL on feature/taalmel-2-full, based on 27791ad. See [acceptance gaps](BUILD-STATUS.md). Classroom deployment, the student pilot and independent translation review remain pending.
+
+## Hosted verification
+
+GitHub Actions passed all four jobs on commit `5c6ba16` in both the [feature branch run](https://github.com/aayush-as69/Taalmel/actions/runs/52968500443) and the [pull request run](https://github.com/aayush-as69/Taalmel/actions/runs/52968521549). They covered browser and offline journeys, the original PostgreSQL recording, cross-engine experiments and the classroom service. See [pull request #1](https://github.com/aayush-as69/Taalmel/pull/1) for subsequent checks.
 
 ## Local checks
 
@@ -21,7 +25,7 @@ All 111 tests passed after one rerun, with zero skips across Node (54), Vitest (
 
 The connected browser script used Waitress 3.0.2 on loopback. It tested a Hindi form error at 320 px, a language switch while the error was visible and a failed sign-in. A separate `python -m classroom.verify_tls` check used a temporary HTTPS certificate and a fictional account. It verified secure, HttpOnly and SameSite cookies, expiry, logout and rejection of the revoked session. The HTTP test client and TLS check contacted only local servers.
 
-The four workflow jobs were parsed locally and their shell blocks checked with Bash. GitHub-hosted runners, public certificates, proxy forwarding, NAT behavior under load and production database restoration remain unverified. See [operations](PLATFORM.md) and [review instructions](HINDI-REVIEW.md).
+The four workflow jobs were parsed locally and their shell blocks checked with Bash. Public certificates, proxy forwarding, NAT behavior under load and production database restoration remain unverified. See [operations](PLATFORM.md) and [review instructions](HINDI-REVIEW.md).
 
 ## Independent measurements
 
