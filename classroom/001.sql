@@ -15,3 +15,14 @@ alter table tasks add column if not exists hints boolean not null default false;
 alter table recipients add column if not exists assisted boolean not null default false;
 alter table attempts add column if not exists assisted boolean not null default false;
 alter table attempts add column if not exists breakdown jsonb;
+
+-- Short-lived per-operation counters shared by all classroom processes.
+create table if not exists request_limits (
+    address inet not null,
+    operation text not null,
+    expires timestamptz not null,
+    hits integer not null,
+    primary key (address, operation)
+);
+create index if not exists request_limits_expiry on request_limits(expires);
+create index if not exists sessions_expiry on sessions(expires);

@@ -128,13 +128,26 @@ jobs:
           node-version: 24
       - run: pip install -r classroom/requirements.txt
       - run: npm run test:classroom
+      - run: python -m classroom.verify_tls
       - run: npm run test:parity
       - run: npm ci
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - name: Assign, resume, reteach and release
         run: |
-          LOCAL_HTTP=1 flask --app classroom.service run --port 5099 &
+          LOCAL_HTTP=1 waitress-serve --listen=127.0.0.1:5099 --call classroom.service:create_app &
           server=$!
           trap 'kill "$server"' EXIT
+          python - <<'PY'
+          import time, urllib.request
+          for _ in range(30):
+              try:
+                  with urllib.request.urlopen("http://127.0.0.1:5099/classroom",timeout=2) as response:
+                      assert response.status == 200
+                  break
+              except OSError:
+                  time.sleep(1)
+          else:
+              raise SystemExit("Classroom did not start")
+          PY
           npm run test:connected

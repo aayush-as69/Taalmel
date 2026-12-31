@@ -64,7 +64,7 @@ flask --app classroom.service educator
 flask --app classroom.service run --port 5099
 ```
 
-Visit http://127.0.0.1:5099/classroom. In another terminal with the same environment run `npm run test:classroom` for the migration and API suite, then `node scripts/connected.mjs` for separate teacher and learner contexts with generated credentials. This creates synthetic records. Restart the server with the same database for persistence. Keep LOCAL_HTTP unset outside loopback. The built-in server and in-memory rate limiter are for development.
+Visit http://127.0.0.1:5099/classroom. In another terminal with the same environment run `npm run test:classroom` for the migration and API suite, then `node scripts/connected.mjs` for separate teacher and learner contexts with generated credentials. This creates synthetic records. Restart the server with the same database for persistence. Keep LOCAL_HTTP unset outside loopback. The Flask development server is for local testing. The shared rate limiter requires the latest schema.
 
 Run `flask --app classroom.service seed` only in an isolated database ending in _test. It creates an educator and a learner with generated credentials and prints them in the local terminal. Do not redirect that output to shared logs. After each schema change run migrate again.
 
@@ -75,3 +75,20 @@ Run `npm run test:connected` against the loopback server. It completes both atte
 Use POST with JSON, a session cookie and the X-Taalmel header set to 1. Cross-origin clients are not enabled. For example POST /api/v1/create with `{"title":"Transactions"}` returns `{}`. POST /api/v1/home with `{}` returns the current identity and authorized rooms. Register creates a learner. Login rotates an eight-hour session. Invite rotates a class code for 24 hours. Assign snapshots current members, questions, deadline, attempt cap and result visibility. Answer accepts a task number, nonce and growing answer prefix. Submit accepts the identical complete record and returns a receipt number. An identical retry reuses that receipt. Only the teacher can release scores, add feedback or export CSV. A 400 indicates invalid input, 401 requires login, 403 indicates denied access, 409 indicates conflict, 429 requires waiting and 503 indicates a temporary service failure. The home response is unpaginated. For bounded access to the report, POST /api/v1/report with `{"cid":1,"after":0,"limit":25}`. Each page returns rows and a next cursor. Stop at null. Limits range from 1 to 100.
 
 Removing membership revokes access while retaining work. Archive hides the class and retains all records. Permanent deletion of an active class requires confirmation and cascades through its assignments, decisions and attempts. Accounts remain. There is no automatic retention period. Use synthetic data only.
+
+## Connected service hardening
+
+After installing the pinned classroom dependencies, run the migration again against the isolated classroom database. It adds shared request counters and expiry indexes. To reproduce the connected test locally, set `LOCAL_HTTP=1` and leave `CLASS_HOSTS` at its loopback default. Run `waitress-serve --listen=127.0.0.1:5099 --call classroom.service:create_app`. Stop it with Ctrl+C.
+
+For a future HTTPS installation, keep Waitress on a private loopback socket behind a TLS terminator. Unset `LOCAL_HTTP`, set `CLASS_HOSTS` to the exact hostname and preserve the original Host header. Reject plain HTTP at the proxy. Only trust a proxy that overwrites forwarded headers. For a single trusted proxy on 127.0.0.1, add `--trusted-proxy=127.0.0.1 --trusted-proxy-count=1 --trusted-proxy-headers="x-forwarded-for x-forwarded-proto"` to the Waitress command before the app name. Verify the client address at the service before inviting a class. A shared NAT or missing forwarding can combine unrelated users into one rate limit.
+
+Login, registration and joining each allow 20 requests per client address per one-minute window. Each operation stores its own counter in PostgreSQL. Requests count even if authentication fails. The next limited operation removes expired counters. Session cookies expire after eight hours. Sign-out revokes the session and clears the cookie. Successful login removes expired session rows. For idle systems, schedule the following cleanup under the dedicated classroom database role in accordance with the site's privacy policy.
+
+```sql
+DELETE FROM request_limits WHERE expires <= now();
+DELETE FROM sessions WHERE expires <= now();
+```
+
+Before accepting real users, verify certificate renewal, origin restrictions, backup restoration, retention, log redaction and rate limits under classroom load. Keep the database private. Store credentials outside Git and avoid request or response body logs. Archive and deletion do not remove accounts or existing backups. Define a retention period for these separately. Run a migration on a restored copy first. If it fails, stop the new workers and use the last verified service and matching database backup. No live infrastructure was changed in this exercise.
+
+After migration, `python -m classroom.verify_tls` exercises registration, session use, logout and revocation on an isolated loopback HTTPS listener. It requires OpenSSL on PATH and a classroom DSN ending in `_test`. The ephemeral test certificate is trusted only by this client. This checks the application cookie and header policy, independent of any future reverse proxy.

@@ -55,7 +55,7 @@ export function Prediction({ state, act, frame }) {
           </div>
           <button className="skip" onClick={() => actThenFocus('toggle')}>
             {state.playing
-              ? 'Pause'
+              ? msg('Pause')
               : prediction
                 ? msg('Play my prediction')
                 : msg('Play without guessing')}
@@ -68,7 +68,7 @@ export function Prediction({ state, act, frame }) {
           {complete && prediction !== null && (
             <p className="answer">
               {correct ? msg('Correct.') : msg('You predicted ') + prediction + '.'}{' '}
-              {frame.confirmed.length} {frame.confirmed.length === 1 ? 'booking' : 'bookings'}{' '}
+              {frame.confirmed.length} {msg(frame.confirmed.length === 1 ? 'booking' : 'bookings')}{' '}
               {msg('went through.')}
             </p>
           )}

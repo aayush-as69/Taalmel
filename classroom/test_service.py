@@ -140,3 +140,58 @@ class Workflow(unittest.TestCase):
         call(s, "home", 401)
         self.assertEqual(grade(["111111111"], "111111110"), (9, False))
         self.assertEqual(grade(["111111111"], "011111111"), (8, True))
+
+
+class Deployment(unittest.TestCase):
+    def test_shared_limits_and_headers(self):
+        from unittest.mock import patch
+
+        self.assertTrue(os.environ["CLASS_DSN"].endswith("_test"))
+        with patch.dict(os.environ, LOCAL_HTTP="0", CLASS_HOSTS="localhost"):
+            app = create_app()
+            self.assertEqual(
+                app.test_cli_runner().invoke(args=["migrate"]).exit_code, 0
+            )
+            clients = [app.test_client(), create_app().test_client()]
+            c = clients[0]
+            self.assertEqual(
+                c.get("/", headers={"Host": "outside.invalid"}).status_code, 400
+            )
+            headers = {"X-Taalmel": "1"}
+            path = "/api/v1/login"
+            denied = c.post(
+                path, json={}, headers={**headers, "Sec-Fetch-Site": "cross-site"}
+            )
+            self.assertEqual(denied.status_code, 403)
+            self.assertEqual(denied.headers["Cache-Control"], "no-store")
+            self.assertIn(
+                "frame-ancestors 'none'", denied.headers["Content-Security-Policy"]
+            )
+            self.assertIn("max-age", denied.headers["Strict-Transport-Security"])
+            address = "2001:db8::" + secrets.token_hex(2)
+            for i in range(21):
+                r = clients[i % 2].post(
+                    path,
+                    json={},
+                    headers=headers,
+                    environ_overrides={"REMOTE_ADDR": address},
+                )
+                self.assertEqual(r.status_code, 400 if i < 20 else 429)
+            self.assertEqual(r.headers["Retry-After"], "60")
+            with connect() as db:
+                db.execute(
+                    "update request_limits set expires=now() where address=%s",
+                    (address,),
+                )
+            self.assertEqual(
+                c.post(
+                    path,
+                    json={},
+                    headers=headers,
+                    environ_overrides={"REMOTE_ADDR": address},
+                ).status_code,
+                400,
+            )
+        with patch.dict(os.environ, LOCAL_HTTP="1", CLASS_HOSTS="outside.invalid"):
+            with self.assertRaises(ValueError):
+                create_app()

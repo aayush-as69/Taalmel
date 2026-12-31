@@ -152,7 +152,7 @@ function Challenge({ t }) {
   return (
     <section>
       <strong>
-        {msg('Challenge ·')} {id} · {a.length}/9
+        {msg('Challenge ·')} {msg(id)} · {a.length}/9
       </strong>
       <h2>{q[0]}</h2>
       {a.length < 9 ? (
@@ -255,7 +255,7 @@ function Board({ frames, n, seek, label }) {
           <Evidence id={id} frames={frames} n={n} seek={seek} />
           <details>
             <summary>{msg('Inspector')}</summary>
-            <code>{f.sql || msg('Initial state')}</code>
+            <code>{(id === 'delivery' ? msg(f.sql) : f.sql) || msg('Initial state')}</code>
           </details>
           {frames.slice(0, n + 1).map((r, i) => (
             <button
@@ -592,7 +592,7 @@ export default function Labs() {
               !labs[k] ? null : (
                 <section key={k}>
                   <small>
-                    0{i + 1} / {k} · {k === 'delivery' ? msg('Simulated') : msg('Recorded')}
+                    0{i + 1} / {msg(k)} · {k === 'delivery' ? msg('Simulated') : msg('Recorded')}
                   </small>
                   <h2>{title(i)}</h2>
                   <a href={link('lab/' + k + '/v1')}>{msg('Explore →')}</a>

@@ -48,7 +48,7 @@ export default function Inspector({ run, state, act }) {
             <div className="between">
               <h3>
                 {msg('Turn')} {step} {msg('· Buyer')} {current.requested[0]} {msg('requests')}{' '}
-                {current.requested[1] === 'check' ? 'a stock check' : 'checkout'}
+                {msg(current.requested[1] === 'check' ? 'a stock check' : 'checkout')}
               </h3>
               {current.buyers[current.requested[0]].waitingFor && <LockKeyhole />}
             </div>
@@ -84,7 +84,7 @@ export default function Inspector({ run, state, act }) {
                   <div>
                     <button className="link" onClick={() => act('seek', { step: i + 1 })}>
                       {msg('Turn')} {i + 1} · {f.requested[0]}{' '}
-                      {f.requested[1] === 'check' ? 'checks' : 'finishes'}
+                      {msg(f.requested[1] === 'check' ? 'checks' : 'finishes')}
                       <ChevronsRight />
                     </button>
                   </div>

@@ -31,7 +31,7 @@ export function Replay({ id, run, n, keys, data, restore }) {
         href={'data:application/json;charset=utf-8,' + encodeURIComponent(encode(run, n))}
         download={id + '-v1.json'}
       >
-        {msg('Download')} {source} {msg('replay')}
+        {msg('Download')} {msg(source)} {msg('replay')}
       </a>
       <label>
         {msg('Open replay')} <input type="file" accept=".json" onChange={load} />
@@ -60,7 +60,9 @@ export function Projection({ catalog }) {
         }}
       >
         {Object.keys(catalog).map((x) => (
-          <option key={x}>{x}</option>
+          <option value={x} key={x}>
+            {msg(x)}
+          </option>
         ))}
       </select>
       <button

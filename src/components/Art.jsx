@@ -94,7 +94,7 @@ export function TicketArt({ closeup = false }) {
             {msg('ADMIT ONE')}
           </text>
           <text x="25" y="72" fontSize="8.8" letterSpacing="1.6">
-            {closeup ? 'SEAT 01' : 'NO. 0001'}
+            {msg(closeup ? 'SEAT 01' : 'NO. 0001')}
           </text>
           <path d={star} transform="translate(118,21) scale(.65)" />
         </g>

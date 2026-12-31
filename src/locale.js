@@ -1,4 +1,4 @@
-import messages from './messages.json'
+import messages from './messages.json' with { type: 'json' }
 let hi = false
 try {
   hi = localStorage.getItem('tm2:hi') === 'true'
@@ -27,8 +27,13 @@ export function msg(text) {
     .map((x) => (Object.hasOwn(messages, x) ? messages[x] : x))
     .join(' · ')
   return label
+    .replace(
+      /^Inspect turns (\d+) and (\d+)\. What if the other buyer went first\?$/,
+      'चरण $1 और $2 देखें। अगर दूसरा खरीदार पहले आता तो क्या होता?',
+    )
     .replace(/^Swap steps (\d+) and (\d+)$/, 'चरण $1 और $2 बदलें')
     .replace(/^Buyer (.) must check before finishing[.]$/, 'खरीदार $1 पहले उपलब्धता देखे।')
+    .replace(/^Logical tick (\d+)$/, 'तार्किक चरण $1')
     .replace(/^Reserved /, 'आरक्षित ')
     .replace(/^Replica shows /, 'प्रतिलिपि में ')
     .replace(/^(.*?) waits for (.*?) on (.*)$/, '$1 को $3 के लिए $2 का इंतज़ार है')

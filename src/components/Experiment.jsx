@@ -10,7 +10,7 @@ import { Dialog } from './Shared.jsx'
 function SqlDialog({ order, close, openLab }) {
   const [mode, setMode] = useState('plain')
   return (
-    <Dialog title={'Checkout SQL · ' + order} onDismiss={close}>
+    <Dialog title={msg('Checkout SQL') + ' · ' + order} onDismiss={close}>
       <div className="sql-options" role="group" aria-label={msg('Strategy')}>
         {MODES.map((id) => (
           <button className="btn" key={id} aria-pressed={mode === id} onClick={() => setMode(id)}>
@@ -71,7 +71,7 @@ function Comparison({ db, order, mode, openLab }) {
       <ResultArt mode={mode} confirmed={frame.confirmed} />
       <h3>
         <button
-          title={'Open ' + strategies[mode] + ' in the lab'}
+          title={msg('Open ') + strategies[mode] + msg(' in the lab')}
           onClick={() => openLab(order, mode, 4)}
         >
           {strategies[mode]}

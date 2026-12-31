@@ -145,10 +145,10 @@ function Search({ db, state, change }) {
       </ul>
       {stage > 0 && (
         <div role="status" className="search-result">
-          <strong>{outcome}</strong>
+          <strong>{msg(outcome)}</strong>
           {stage === 2 && swaps.length > 0 && (
             <p>
-              {path.join(' → ')} · {swaps.length} {swaps.length === 1 ? 'swap' : 'swaps'}
+              {path.join(' → ')} · {swaps.length} {msg(swaps.length === 1 ? 'swap' : 'swaps')}
             </p>
           )}
           <p>
@@ -220,8 +220,8 @@ function Challenge({ db, open }) {
                 </strong>
                 <p>
                   {mode === 'lock'
-                    ? `${who} read first and kept the lock. B’s finish waited in the queue.`
-                    : `${who} made the first successful update. A’s later update changed no row.`}
+                    ? who + msg(' read first and kept the lock. B’s finish waited in the queue.')
+                    : who + msg(' made the first successful update. A’s later update changed no row.')}
                 </p>
                 <button className="link" onClick={() => open('ABBA', mode, turn)}>
                   {msg('See')} {who} {msg('book on turn')} {turn}

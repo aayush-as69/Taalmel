@@ -59,7 +59,7 @@ export default function Inventory({ name, keys, branch, frames, n, t }) {
         </p>
         {levels.map((level) => (
           <div key={level}>
-            <strong>{level}</strong>
+            <strong>{msg(level)}</strong>
             {['PostgreSQL', 'MySQL'].map((engine) => {
               const i = keys.findIndex((k) => k.startsWith(story + ' · ' + level + ' · ' + engine))
               return (

@@ -7,7 +7,16 @@ async function api(op, data = {}) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Taalmel': '1' },
     body: JSON.stringify(data),
+  }).catch(() => {
+    throw Error('Request failed · check access and connection')
   })
+  const reason = {
+    400: 'Check the form fields and try again.',
+    403: 'Access denied. Check your class or invitation.',
+    429: 'Too many requests. Try again in a minute.',
+    503: 'Classroom temporarily unavailable. Try again later.',
+  }[response.status]
+  if (reason) throw Error(reason)
   if (!response.ok)
     throw Error(
       response.status === 401
@@ -34,14 +43,14 @@ function Attempt({ task, run, hi }) {
       set(answers + x)
       fail('')
     } catch (e) {
-      fail(e.message + ' · reload to recover saved answers')
+      fail(e.message)
     } finally {
       lock(false)
     }
   }
   return (
     <div>
-      <p role="status">{error}</p>
+      <p role="status">{error && msg(error) + ' · ' + msg('Reload to recover saved answers.')}</p>
       <button onClick={() => swap(!alternate)}>{useHindi ? 'English questions' : 'हिन्दी में प्रश्न'}</button>
       <p>{q[0]}</p>
       {answers.length < 9 ? (
@@ -88,7 +97,7 @@ export default function Classroom({ hi, assignment }) {
         a.click()
         return
       }
-      m(result.receipt ? msg('Receipt #') + result.receipt : '')
+      m(result.receipt || '')
       set(op === 'logout' ? null : await api('home'))
     } catch (e) {
       m(e.message)
@@ -97,9 +106,13 @@ export default function Classroom({ hi, assignment }) {
   function form(op, fields, extra = {}) {
     return (
       <form
+        noValidate
         onSubmit={(e) => {
           e.preventDefault()
-          run(op, { ...Object.fromEntries(new FormData(e.target)), ...extra })
+          const values = Object.fromEntries(new FormData(e.target))
+          if (fields.some((k) => !values[k].trim())) return m('Check the form fields and try again.')
+          if (op === 'register' && values.password.length < 12) return m('Enter at least 12 characters.')
+          run(op, { ...values, ...extra })
         }}
       >
         {fields.map((k) => (
@@ -119,7 +132,7 @@ export default function Classroom({ hi, assignment }) {
   return (
     <>
       <h1>{msg('Classroom')}</h1>
-      <p role="status">{msg(notice)}</p>
+      <p role="status">{typeof notice === 'number' ? msg('Receipt #') + notice : msg(notice)}</p>
       {!data ? (
         <>
           {form('login', ['name', 'password'])}
@@ -163,7 +176,7 @@ export default function Classroom({ hi, assignment }) {
                       {msg('Delete class')}
                     </button>
                     <p>
-                      {invite} {invite && expires}
+                      {invite} {invite && formatDate(expires)}
                     </p>
                     {members.map(({ who }) => (
                       <p key={who}>
@@ -178,9 +191,12 @@ export default function Classroom({ hi, assignment }) {
                       </p>
                     ))}
                     <form
+                      noValidate
                       onSubmit={(e) => {
                         e.preventDefault()
                         const f = e.target.elements
+                        if (!e.target.checkValidity())
+                          return m('Use a valid date and a number from 1 to 10.')
                         run('assign', {
                           cid,
                           lesson: f.lesson.value,
@@ -195,7 +211,9 @@ export default function Classroom({ hi, assignment }) {
                     >
                       <select name="lesson" aria-label={msg('Lesson')}>
                         {['transfers', 'inventory', 'delivery', 'sqlite-wal', 'last-ticket'].map((k) => (
-                          <option key={k}>{k}</option>
+                          <option value={k} key={k}>
+                            {msg(k)}
+                          </option>
                         ))}
                       </select>
                       <label>
@@ -231,7 +249,7 @@ export default function Classroom({ hi, assignment }) {
                     <article key={task.id}>
                       <h2>
                         <a href={'/assignment/' + task.id}>
-                          {task.lesson} · #{task.id}
+                          {msg(task.lesson)} · #{task.id}
                         </a>
                       </h2>
                       {admin && !task.released && (

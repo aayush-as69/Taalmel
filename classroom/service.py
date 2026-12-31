@@ -5,8 +5,6 @@ import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from flask import Flask, request, abort, send_from_directory
-from flask_limiter import Limiter
-from flask_limiter.util import get_remote_address
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.exceptions import HTTPException
 
@@ -25,13 +23,27 @@ def connect():
     dsn = os.environ["CLASS_DSN"]
     if not psycopg.conninfo.conninfo_to_dict(dsn)["dbname"].startswith("classroom_"):
         raise ValueError("Separate classroom database required")
-    return psycopg.connect(dsn, row_factory=dict_row)
+    return psycopg.connect(
+        dsn,
+        row_factory=dict_row,
+        connect_timeout=5,
+        options="-c statement_timeout=10000 -c lock_timeout=5000 -c idle_in_transaction_session_timeout=15000",
+    )
 
 
 def create_app():
     app = Flask(__name__, static_folder=None)
     app.config["MAX_CONTENT_LENGTH"] = 8192
-    limiter = Limiter(get_remote_address, app=app, storage_uri="memory://")
+    app.config["TRUSTED_HOSTS"] = [
+        x.strip()
+        for x in os.getenv("CLASS_HOSTS", "localhost,127.0.0.1").split(",")
+        if x.strip()
+    ]
+    if not app.config["TRUSTED_HOSTS"]:
+        raise ValueError("Configure at least one classroom host")
+    local = os.getenv("LOCAL_HTTP") == "1"
+    if local and set(app.config["TRUSTED_HOSTS"]) - {"localhost", "127.0.0.1"}:
+        raise ValueError("LOCAL_HTTP requires loopback hosts")
 
     @app.cli.command()
     def migrate():
@@ -73,6 +85,19 @@ def create_app():
 
     @app.after_request
     def private(response):
+        response.headers.update(
+            {
+                "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+                "X-Content-Type-Options": "nosniff",
+                "X-Frame-Options": "DENY",
+                "Referrer-Policy": "no-referrer",
+                "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+            }
+        )
+        if not local:
+            response.headers["Strict-Transport-Security"] = "max-age=31536000"
+        if response.status_code == 429:
+            response.headers["Retry-After"] = "60"
         if request.path.startswith("/api/"):
             response.headers["Cache-Control"] = "no-store"
         return response
@@ -97,14 +122,26 @@ def create_app():
         return send_from_directory(root / "dist", path if "." in path else "index.html")
 
     @app.post("/api/v1/<op>")
-    @limiter.limit(
-        "20 per minute",
-        exempt_when=lambda: request.path.split("/")[-1]
-        not in ("login", "register", "join"),
-    )
     def api(op):
         if request.headers.get("X-Taalmel") != "1" or not request.is_json:
             abort(403)
+        if request.headers.get("Sec-Fetch-Site") not in (None, "same-origin"):
+            abort(403)
+        if op in ("login", "register", "join"):
+            # Commit the counter even when the subsequent sign-in fails.
+            with connect() as limits:
+                limits.execute("delete from request_limits where expires <= now()")
+                allowed = limits.execute(
+                    """
+                    insert into request_limits values (%s,%s,now()+interval '1 minute',1)
+                    on conflict(address,operation) do update
+                    set hits=request_limits.hits+1 where request_limits.hits < 20
+                    returning hits
+                    """,
+                    (request.remote_addr, op),
+                ).fetchone()
+            if not allowed:
+                abort(429)
         d = request.json
         if not isinstance(d, dict):
             abort(400)
@@ -134,6 +171,7 @@ def create_app():
                 if not row or not check_password_hash(row["password"], p):
                     abort(401)
                 db.execute("delete from sessions where token=%s", (token,))
+                db.execute("delete from sessions where expires<=now()")
                 sid = secrets.token_urlsafe()
                 db.execute("insert into sessions(token,who) values(%s,%s)", (sid, u))
                 response = app.json.response(ok=True)
@@ -142,7 +180,8 @@ def create_app():
                     sid,
                     httponly=True,
                     samesite="Strict",
-                    secure=os.getenv("LOCAL_HTTP") != "1",
+                    secure=not local,
+                    max_age=28800,
                 )
                 return response
             user = one(
@@ -154,7 +193,11 @@ def create_app():
             u = user["name"]
             if op == "logout":
                 db.execute("delete from sessions where token=%s", (token,))
-                return {}
+                response = app.json.response({})
+                response.delete_cookie(
+                    "sid", secure=not local, httponly=True, samesite="Strict"
+                )
+                return response
             if op == "create" and user["teacher"]:
                 db.execute(
                     "insert into classes(owner,title) values(%s,%s)",
