@@ -1,8 +1,12 @@
 # Taalmel 2.0 · verification
 
-Scope FULL on feature/taalmel-2-full, based on 27791ad. See [acceptance gaps](BUILD-STATUS.md). Classroom deployment, the student pilot and independent translation review remain pending.
+The original FULL build started at `27791ad`. The local counts below describe that build. See [acceptance gaps](BUILD-STATUS.md). Classroom deployment, the student pilot and independent translation review remain pending.
 
 ## Hosted verification
+
+All four jobs passed on [main at `5675cd6`](https://github.com/aayush-as69/Taalmel/actions/runs/53040712111) after [the Hindi update](https://github.com/aayush-as69/Taalmel/pull/2). This includes the signed-out Hindi practice test at 320 px. See [current workflow runs](https://github.com/aayush-as69/Taalmel/actions/workflows/ci.yml) for later revisions.
+
+### Original platform build
 
 GitHub Actions passed all four jobs on commit `5c6ba16` in both the [feature branch run](https://github.com/aayush-as69/Taalmel/actions/runs/52968500443) and the [pull request run](https://github.com/aayush-as69/Taalmel/actions/runs/52968521549). They covered browser and offline journeys, the original PostgreSQL recording, cross-engine experiments and the classroom service. See [pull request #1](https://github.com/aayush-as69/Taalmel/pull/1) for subsequent checks.
 

@@ -80,6 +80,37 @@ Keep the preliminary read to compare the same requests. Only try the write after
 
 With ABBA both buyers initially see one. B finishes first and commits the only booking. A’s conditional update changes no row. The row lock gave A the ticket because A checked first. Those results describe this schedule and these queries, without a fairness guarantee.
 
+## Results by request order
+
+Every run ended with **zero tickets left**. The table shows who actually received a ticket.
+
+|    Order     | Plain read |  Row lock  | Guarded write |
+| :----------: | :--------: | :--------: | :-----------: |
+|    `AABB`    |     A      |     A      |       A       |
+|    `ABAB`    | **A + B**  |     A      |       A       |
+|    `ABBA`    | **A + B**  |     A      |       B       |
+|    `BAAB`    | **A + B**  |     B      |       A       |
+|    `BABA`    | **A + B**  |     B      |       B       |
+|    `BBAA`    |     B      |     B      |       B       |
+| **Oversold** | **4 of 6** | **0 of 6** |  **0 of 6**   |
+
+### Why ABBA changes the winner
+
+**Row lock → A wins.** A checks first with `SELECT … FOR UPDATE`. B’s read blocks and the runner queues B’s checkout. When A commits on turn 4, B’s read resumes and returns zero.
+
+**Guarded write → B wins.** Both buyers see one. B reaches checkout first on turn 3 and claims the ticket with a single statement.
+
+```sql
+UPDATE inventory
+SET remaining = remaining - 1
+WHERE id = 1 AND remaining > 0
+RETURNING remaining;
+```
+
+A’s update returns no row, so the app skips A’s booking. Both fixes preserve stock in every recorded order. Neither guarantees fairness.
+
+The six orders cover two buyers with two actions each. A finish groups the update, booking and commit. The experiment does not vary the order of individual statements inside that action. **Four out of six describes these schedules only.** Production odds depend on timing and workload.
+
 ## Reproduce the measurements
 
 Use an isolated PostgreSQL 16 database whose name begins with `interleave`. The name and `INTERLEAVE_TEST_DSN` preserve compatibility with the source lab. The test role needs permission to create schemas in that database. The scripts create no database and use no credentials from the website.
